@@ -601,54 +601,6 @@
       ]
     },
     {
-      "name": "Remove languages (keep English & Russian)",
-      "description": "Removes all app locale resources except English and Russian, shrinking the APK. Users of other languages fall back to English.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.google.android.apps.photos",
-          "name": "Google Photos",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#FC3F3C",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "8.4.0.1038368332",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "8.3.0.1035852144",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "8.3.0.1034681970",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "8.3.0.1032258758",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
       "name": "Remove telemetry, analytics & crash reporting",
       "description": "Strips AD_ID permission, Primes/Install analytics receivers, and Clearcut/Primes/usage-reporting registrations plus the Firebase analytics connector; disables HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata while keeping backups, push, and notifications working.",
       "default": true,
