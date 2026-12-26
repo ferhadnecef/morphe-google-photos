@@ -806,13 +806,6 @@ fun gmsCoreSupportResourcePatch(
                     setAttribute("android:value", spoofedPackageSignature)
                 }
 
-                // GmsCore presence detection in extension.
-                applicationNode.adoptChild("meta-data") {
-                    // TODO: The name of this metadata should be dynamic.
-                    setAttribute("android:name", "app.morphe.MICROG_PACKAGE_NAME")
-                    setAttribute("android:value", "$GMS_CORE_VENDOR_GROUP_ID.android.gms")
-                }
-
                 // Add REQUEST_INSTALL_PACKAGES permission for in-app updates
                 val manifestNode = document.getElementsByTagName("manifest").item(0)
                 val existingPermissions = document.getElementsByTagName("uses-permission")

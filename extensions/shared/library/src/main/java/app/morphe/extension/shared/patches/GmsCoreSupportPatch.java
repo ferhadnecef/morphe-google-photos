@@ -235,7 +235,7 @@ public class GmsCoreSupportPatch {
     private static String getGmsCoreDownload() {
         return switch (getGmsCoreVendorGroupId()) {
             case "app.morphe" -> "https://morphe.software/microg";
-            default -> getGmsCoreVendorGroupId() + ".android.gms";
+            default -> "https://github.com/MorpheApp/MicroG-RE/releases/latest";
         };
     }
 
