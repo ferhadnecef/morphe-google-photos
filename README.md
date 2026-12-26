@@ -45,7 +45,7 @@
 
 Starting with `v1.20.0`, the legacy monolithic `Morphe Core` patch has been unbundled into **16 independently selectable patches** (`14` enabled by default, `2` optional):
 
-* **Modular & standalone:** Core capabilities (`Spoof features`, `GmsCore support`, `Remove telemetry & analytics`, `DCIM & backup folder control`, `Floating tab bar`, `Story fonts & Memory carousel`) work cleanly even without `Morphe settings`.
+* **Modular & standalone:** Core capabilities (`Spoof features`, `GmsCore support`, `Remove telemetry, analytics & crash reporting`, `DCIM & backup folder control`, `Floating tab bar`, `Story fonts & Memory carousel`) work cleanly even without `Morphe settings`.
 * **Stock-aligned defaults with control:** Features like `Upload photos only` and `Auto-download AI models` preserve stock behavior by default while letting you enable or customize them at patch time or inside **Morphe Settings**.
 
 | Patch | Default | Key Options | Summary |
@@ -59,7 +59,7 @@ Starting with `v1.20.0`, the legacy monolithic `Morphe Core` patch has been unbu
 | **Restore Made for You & creation downloads** | `ON` | — | Restores the Made for You carousel in the Create tab and exports Creations & Stories locally to `Pictures/Google Photos`. |
 | **Google Photos toolkit** | `ON` | — | 100% Native Media Toolkit, Storage & Cache Cleaner, Safe Offload, 50k Duplicate Finder, and resumable Batch Export Queue. |
 | **Share privacy & EXIF scrubber** | `ON` | — | Strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `si`, `igsh`), losslessly scrubs EXIF/GPS/XMP/IPTC & Motion trailers on outgoing shares, and adds Biometric App Lock & `FLAG_SECURE` Recents Shield. |
-| **Remove telemetry & analytics** | `ON` | — | Strips `AD_ID` permission and Primes/Install analytics receivers and disables Firelog/Phenotype/Crashlytics telemetry metadata. |
+| **Remove telemetry, analytics & crash reporting** | `ON` | — | Strips `AD_ID` permission and Primes/Install analytics receivers and disables HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata. |
 | **Phenotype flag manager** | `ON` | `apply-curated-presets` (`true`) | In-app Phenotype flag search/override manager with curated UI, AI Search, and Editor presets. |
 | **Floating tab bar** | `ON` | `default-mode` (`stock`) | Switches the bottom Floating Menu Bar between **Stock**, **Compact**, and **Minimal** (icon-only) modes. |
 | **Story fonts & Memory carousel** | `ON` | — | Preloads Google Sans story fonts for Skottie rendering and enables Memory carousel typography & styling. |

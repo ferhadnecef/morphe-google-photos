@@ -19,6 +19,9 @@ private val TELEMETRY_METADATA = mapOf(
     "firebase_analytics_collection_enabled" to "false",
     "firebase_analytics_collection_deactivated" to "true",
     "google_analytics_adid_collection_enabled" to "false",
+    "google_analytics_auto_screen_reporting_enabled" to "false",
+    "firebase_crashlytics_collection_enabled" to "false",
+    "firebase_data_collection_default_enabled" to "false",
 )
 
 private val telemetryResourcePatch = resourcePatch {
@@ -72,9 +75,10 @@ private val telemetryResourcePatch = resourcePatch {
 
 @Suppress("unused")
 val photosTelemetryPatch = bytecodePatch(
-    name = "Remove telemetry & analytics",
+    name = "Remove telemetry, analytics & crash reporting",
     description = "Strips AD_ID permission and Primes/Install analytics receivers and disables " +
-        "HTTP/Firebase telemetry metadata while keeping backups and notifications working.",
+        "HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata " +
+        "while keeping backups and notifications working.",
     default = true,
 ) {
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)
