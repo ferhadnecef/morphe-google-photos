@@ -25,6 +25,7 @@ import android.os.Parcelable;
 import android.os.StatFs;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import app.morphe.extension.shared.MorpheStrings;
 import app.morphe.extension.shared.diagnostics.SafeLog;
 import android.widget.Toast;
 
@@ -4092,7 +4093,7 @@ public class StorageScanner {
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
-            Toast.makeText(activity, "Unlocking " + itemsToUnlock.size() + " item(s) from Locked Folder...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.f("Unlocking %d item(s) from Locked Folder...", itemsToUnlock.size()), Toast.LENGTH_SHORT).show();
 
             new Thread(() -> {
                 boolean ok = false;
@@ -4103,7 +4104,7 @@ public class StorageScanner {
                 }
                 final boolean finalOk = ok;
                 activity.runOnUiThread(() -> {
-                    Toast.makeText(activity, finalOk ? "Successfully unlocked " + itemsToUnlock.size() + " item(s)!" : "Failed to unlock items.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, finalOk ? MorpheStrings.f("Successfully unlocked %d item(s)!", itemsToUnlock.size()) : MorpheStrings.t("Failed to unlock items."), Toast.LENGTH_SHORT).show();
                     triggerOnlineSync(activity, accountId);
                     notifyUiChanges(activity, accountId);
                     if (onDoneCallback != null) onDoneCallback.run();

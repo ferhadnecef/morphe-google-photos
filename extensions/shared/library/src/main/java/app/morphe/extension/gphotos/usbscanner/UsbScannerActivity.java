@@ -1,5 +1,7 @@
 package app.morphe.extension.gphotos.usbscanner;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -227,7 +229,7 @@ public final class UsbScannerActivity extends Activity {
         header.addView(backBtn);
 
         TextView title = new TextView(this);
-        title.setText("USB & External Storage");
+        title.setText(MorpheStrings.t("USB & External Storage"));
         title.setTextColor(colorTextPrimary);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -274,20 +276,20 @@ public final class UsbScannerActivity extends Activity {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setPadding(0, dp(10), 0, 0);
 
-        Button addBtn = makeActionButton("+ Add Any Folder", colorAccent, darkMode ? Color.parseColor("#111318") : Color.WHITE);
+        Button addBtn = makeActionButton(MorpheStrings.t("+ Add Any Folder"), colorAccent, darkMode ? Color.parseColor("#111318") : Color.WHITE);
         addBtn.setOnClickListener(v -> launchGenericSafPicker());
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(0, dp(42), 1.3f);
         addLp.rightMargin = dp(8);
         btnRow.addView(addBtn, addLp);
 
-        Button rescanBtn = makeOutlineButton("Rescan");
+        Button rescanBtn = makeOutlineButton(MorpheStrings.t("Rescan"));
         rescanBtn.setOnClickListener(v -> {
             if (!UsbScannerConfig.isScannerActive(this)) {
-                Toast.makeText(this, "Add a USB drive or enable Always Mirror first", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, MorpheStrings.t("Add a USB drive or enable Always Mirror first"), Toast.LENGTH_SHORT).show();
                 return;
             }
             UsbMediaStoreBridge.triggerAsyncScan(false);
-            Toast.makeText(this, "Fast scan started...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, MorpheStrings.t("Fast scan started..."), Toast.LENGTH_SHORT).show();
             uiHandler.postDelayed(this::updateStatusCard, 250L);
         });
         btnRow.addView(rescanBtn, new LinearLayout.LayoutParams(0, dp(42), 0.7f));
@@ -296,7 +298,7 @@ public final class UsbScannerActivity extends Activity {
         content.addView(statusCard, cardParams());
 
         // 2. Auto-Detected Mounted USB / SD Drives (One-Tap Direct Grant!)
-        detectedHeaderView = makeSectionHeader("DETECTED USB & SD DRIVES");
+        detectedHeaderView = makeSectionHeader(MorpheStrings.t("DETECTED USB & SD DRIVES"));
         content.addView(detectedHeaderView);
         detectedCardView = makeCard();
         detectedContainer = new LinearLayout(this);
@@ -305,7 +307,7 @@ public final class UsbScannerActivity extends Activity {
         content.addView(detectedCardView, cardParams());
 
         // 3. Authorized USB Drives / SAF Folders Card
-        content.addView(makeSectionHeader("AUTHORIZED FOLDERS"));
+        content.addView(makeSectionHeader(MorpheStrings.t("AUTHORIZED FOLDERS")));
         LinearLayout drivesCard = makeCard();
         drivesContainer = new LinearLayout(this);
         drivesContainer.setOrientation(LinearLayout.VERTICAL);
@@ -313,7 +315,7 @@ public final class UsbScannerActivity extends Activity {
         content.addView(drivesCard, cardParams());
 
         // 4. Scanner Settings Card
-        content.addView(makeSectionHeader("SCANNER SETTINGS"));
+        content.addView(makeSectionHeader(MorpheStrings.t("SCANNER SETTINGS")));
         LinearLayout settingsCard = makeCard();
 
         addHashingSpeedSelectorRow(settingsCard);
@@ -322,17 +324,17 @@ public final class UsbScannerActivity extends Activity {
 
         addToggleRow(
                 settingsCard,
-                "Only hash backed-up folders",
-                "Smart mode: skips hashing unbacked-up USB folders during background scans (0 reads, 0 heat). Tapping Back up now on any single item still works on demand.",
+                MorpheStrings.t("Only hash backed-up folders"),
+                MorpheStrings.t("Smart mode: skips hashing unbacked-up USB folders during background scans (0 reads, 0 heat). Tapping Back up now on any single item still works on demand."),
                 UsbScannerConfig.isHashOnlyBackedUpFoldersEnabled(this),
                 (btn, checked) -> {
                     UsbScannerConfig.setHashOnlyBackedUpFoldersEnabled(this, checked);
                     if (!checked && UsbScannerConfig.isScannerActive(this)) {
                         UsbMediaStoreBridge.triggerHashForBuckets(this, null);
-                        Toast.makeText(this, "Hashing all USB folders...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, MorpheStrings.t("Hashing all USB folders..."), Toast.LENGTH_SHORT).show();
                     } else {
                         Toast.makeText(this,
-                                checked ? "Smart mode: hashing backed-up folders only" : "Hashing all USB folders",
+                                checked ? MorpheStrings.t("Smart mode: hashing backed-up folders only") : MorpheStrings.t("Hashing all USB folders"),
                                 Toast.LENGTH_SHORT).show();
                     }
                     updateStatusCard();
@@ -344,8 +346,8 @@ public final class UsbScannerActivity extends Activity {
 
         addToggleRow(
                 settingsCard,
-                "Background EXIF & video metadata",
-                "Phase 1 indexes in ~2s. Phase 2 gently extracts exact EXIF dates, dimensions & video duration in background.",
+                MorpheStrings.t("Background EXIF & video metadata"),
+                MorpheStrings.t("Phase 1 indexes in ~2s. Phase 2 gently extracts exact EXIF dates, dimensions & video duration in background."),
                 UsbScannerConfig.isExifEnrichmentEnabled(this),
                 (btn, checked) -> {
                     UsbScannerConfig.setExifEnrichmentEnabled(this, checked);
@@ -362,14 +364,14 @@ public final class UsbScannerActivity extends Activity {
 
         addToggleRow(
                 settingsCard,
-                "Tag USB folders with \"(USB)\"",
-                "Shows pendrive folders as \"Photos (USB)\" so they stand out from internal folders.",
+                MorpheStrings.t("Tag USB folders with \"(USB)\""),
+                MorpheStrings.t("Shows pendrive folders as \"Photos (USB)\" so they stand out from internal folders."),
                 UsbScannerConfig.isTagUsbFoldersEnabled(this),
                 (btn, checked) -> {
                     UsbScannerConfig.setTagUsbFoldersEnabled(this, checked);
                     if (UsbScannerConfig.isScannerActive(this)) {
                         UsbMediaStoreBridge.triggerAsyncScan(false);
-                        Toast.makeText(this, "Updating folder labels...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, MorpheStrings.t("Updating folder labels..."), Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -378,14 +380,14 @@ public final class UsbScannerActivity extends Activity {
 
         addToggleRow(
                 settingsCard,
-                "Use USB volume_name (Experimental)",
-                "Tags pendrive rows with their real volume UUID (e.g. fb76-dff0) instead of external_primary.",
+                MorpheStrings.t("Use USB volume_name (Experimental)"),
+                MorpheStrings.t("Tags pendrive rows with their real volume UUID (e.g. fb76-dff0) instead of external_primary."),
                 UsbScannerConfig.isUseUsbVolumeNameEnabled(this),
                 (btn, checked) -> {
                     UsbScannerConfig.setUseUsbVolumeNameEnabled(this, checked);
                     if (UsbScannerConfig.isScannerActive(this)) {
                         UsbMediaStoreBridge.triggerAsyncScan(false);
-                        Toast.makeText(this, "Updating volume_name...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, MorpheStrings.t("Updating volume_name..."), Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -394,8 +396,8 @@ public final class UsbScannerActivity extends Activity {
 
         addToggleRow(
                 settingsCard,
-                "Always mirror OS MediaStore",
-                "Off = zero-overhead passthrough until a USB folder is added. Turn on for devices with broken MediaStore.",
+                MorpheStrings.t("Always mirror OS MediaStore"),
+                MorpheStrings.t("Off = zero-overhead passthrough until a USB folder is added. Turn on for devices with broken MediaStore."),
                 UsbScannerConfig.isAlwaysMirrorEnabled(this),
                 (btn, checked) -> {
                     UsbScannerConfig.setAlwaysMirrorEnabled(this, checked);
@@ -421,24 +423,24 @@ public final class UsbScannerActivity extends Activity {
         LinearLayout maintBtns = new LinearLayout(this);
         maintBtns.setOrientation(LinearLayout.HORIZONTAL);
 
-        Button fullExifBtn = makeOutlineButton("Full EXIF Rescan");
+        Button fullExifBtn = makeOutlineButton(MorpheStrings.t("Full EXIF Rescan"));
         fullExifBtn.setOnClickListener(v -> {
             if (!UsbScannerConfig.isScannerActive(this)) {
-                Toast.makeText(this, "Scanner is in passthrough mode", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, MorpheStrings.t("Scanner is in passthrough mode"), Toast.LENGTH_SHORT).show();
                 return;
             }
             UsbMediaStoreBridge.triggerAsyncScan(true);
-            Toast.makeText(this, "Full metadata rescan started...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, MorpheStrings.t("Full metadata rescan started..."), Toast.LENGTH_SHORT).show();
         });
         LinearLayout.LayoutParams feLp = new LinearLayout.LayoutParams(0, dp(38), 1f);
         feLp.rightMargin = dp(8);
         maintBtns.addView(fullExifBtn, feLp);
 
-        Button clearCacheBtn = makeOutlineButton("Clear SAF Cache");
+        Button clearCacheBtn = makeOutlineButton(MorpheStrings.t("Clear SAF Cache"));
         clearCacheBtn.setOnClickListener(v -> {
             long freed = UsbMediaStoreBridge.clearSafCache(this);
             updateCacheSummary();
-            Toast.makeText(this, String.format(Locale.US, "Cleared %.1f MB", freed / (1024.0 * 1024.0)),
+            Toast.makeText(this, MorpheStrings.f("Cleared %.1f MB", freed / (1024.0 * 1024.0)),
                     Toast.LENGTH_SHORT).show();
         });
         maintBtns.addView(clearCacheBtn, new LinearLayout.LayoutParams(0, dp(38), 1f));
@@ -448,9 +450,9 @@ public final class UsbScannerActivity extends Activity {
         content.addView(settingsCard, cardParams());
 
         TextView tip = new TextView(this);
-        tip.setText("Files stream directly from your USB drive (not copied to phone). "
-                + "After granting a drive, folders appear in Collections \u2192 On this device in ~2s. "
-                + "Enable backup per folder in Backup \u2192 Back up device folders.");
+        tip.setText(MorpheStrings.t("Files stream directly from your USB drive (not copied to phone). ")
+                + MorpheStrings.t("After granting a drive, folders appear in Collections \u2192 On this device in ~2s. ")
+                + MorpheStrings.t("Enable backup per folder in Backup \u2192 Back up device folders."));
         tip.setTextColor(colorTextSecondary);
         tip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         tip.setPadding(dp(4), dp(4), dp(4), dp(8));
@@ -479,7 +481,7 @@ public final class UsbScannerActivity extends Activity {
 
             String desc = sv.getDescription(this);
             String uuid = sv.getUuid();
-            String label = !TextUtils.isEmpty(desc) ? desc : "USB Drive";
+            String label = !TextUtils.isEmpty(desc) ? desc : MorpheStrings.t("USB Drive");
             if (!TextUtils.isEmpty(uuid)) {
                 label = label + " (" + uuid + ")";
             }
@@ -502,8 +504,8 @@ public final class UsbScannerActivity extends Activity {
 
             TextView subView = new TextView(this);
             subView.setText(alreadyGranted
-                    ? "Authorized \u2022 Auto-syncs on plug/unplug"
-                    : "Mounted \u2022 Tap Grant to open directly in picker");
+                    ? MorpheStrings.t("Authorized \u2022 Auto-syncs on plug/unplug")
+                    : MorpheStrings.t("Mounted \u2022 Tap Grant to open directly in picker"));
             subView.setTextColor(alreadyGranted ? colorSuccess : colorTextSecondary);
             subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             info.addView(subView);
@@ -512,7 +514,7 @@ public final class UsbScannerActivity extends Activity {
 
             if (alreadyGranted) {
                 TextView ok = new TextView(this);
-                ok.setText("ACTIVE");
+                ok.setText(MorpheStrings.t("ACTIVE"));
                 ok.setTextColor(colorSuccess);
                 ok.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
                 ok.setTypeface(Typeface.DEFAULT_BOLD);
@@ -523,7 +525,7 @@ public final class UsbScannerActivity extends Activity {
                 ok.setBackground(bg);
                 row.addView(ok);
             } else {
-                Button grantBtn = makeActionButton("Grant", colorAccent, darkMode ? Color.parseColor("#111318") : Color.WHITE);
+                Button grantBtn = makeActionButton(MorpheStrings.t("Grant"), colorAccent, darkMode ? Color.parseColor("#111318") : Color.WHITE);
                 grantBtn.setOnClickListener(v -> launchVolumeSafPicker(sv));
                 row.addView(grantBtn, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(36)));
             }
@@ -557,7 +559,7 @@ public final class UsbScannerActivity extends Activity {
                     | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
             startActivityForResult(intent, REQ_OPEN_DOCUMENT_TREE);
         } catch (Throwable t) {
-            Toast.makeText(this, "Cannot open Android folder picker: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, MorpheStrings.t("Cannot open Android folder picker: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -573,13 +575,13 @@ public final class UsbScannerActivity extends Activity {
                             treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     persistedOk = true;
                 } catch (Throwable t) {
-                    Toast.makeText(this, "Failed persisting USB permission: " + t.getMessage(),
+                    Toast.makeText(this, MorpheStrings.t("Failed persisting USB permission: ") + t.getMessage(),
                             Toast.LENGTH_LONG).show();
                 }
                 if (persistedOk) {
                     UsbScannerConfig.addCustomSafTreeUri(this, treeUri);
                     UsbMediaStoreBridge.triggerAsyncScan(false);
-                    Toast.makeText(this, "Added " + UsbScannerConfig.formatFriendlySafLabel(treeUri) + " — scanning...",
+                    Toast.makeText(this, MorpheStrings.f("Added %s — scanning...", UsbScannerConfig.formatFriendlySafLabel(treeUri)),
                             Toast.LENGTH_SHORT).show();
                 }
                 UsbScannerConfig.invalidateCache();
@@ -595,26 +597,26 @@ public final class UsbScannerActivity extends Activity {
         UsbMediaScannerEngine.ScanProgress p = UsbMediaScannerEngine.PROGRESS;
 
         if (!active) {
-            statusTitleView.setText("Scanner Idle (Passthrough)");
-            setBadge("PASSTHROUGH", colorTextSecondary);
-            statusDetailView.setText("Zero overhead mode active. Plug in a USB drive and tap Grant, or tap \"+ Add Any Folder\".");
+            statusTitleView.setText(MorpheStrings.t("Scanner Idle (Passthrough)"));
+            setBadge(MorpheStrings.t("PASSTHROUGH"), colorTextSecondary);
+            statusDetailView.setText(MorpheStrings.t("Zero overhead mode active. Plug in a USB drive and tap Grant, or tap \"+ Add Any Folder\"."));
             progressBar.setVisibility(View.GONE);
             return;
         }
 
         if (p.running) {
-            statusTitleView.setText("Phase 1: Fast Indexing");
-            setBadge("SCANNING", colorAccent);
+            statusTitleView.setText(MorpheStrings.t("Phase 1: Fast Indexing"));
+            setBadge(MorpheStrings.t("SCANNING"), colorAccent);
             String target = p.currentTarget.isEmpty() ? "" : (" (" + p.currentTarget + ")");
-            statusDetailView.setText("Discovered " + p.phase1Discovered + " files" + target + "...");
+            statusDetailView.setText(MorpheStrings.t("Discovered ") + p.phase1Discovered + MorpheStrings.t(" files") + target + "...");
             progressBar.setIndeterminate(true);
             progressBar.setVisibility(View.VISIBLE);
         } else if (p.enriching) {
-            statusTitleView.setText("Phase 2: Background EXIF");
-            setBadge("ENRICHING", colorAccent);
+            statusTitleView.setText(MorpheStrings.t("Phase 2: Background EXIF"));
+            setBadge(MorpheStrings.t("ENRICHING"), colorAccent);
             String p1Sec = String.format(Locale.US, "%.1fs", p.lastPhase1ElapsedMs / 1000.0);
-            statusDetailView.setText(p.totalActive + " items already visible in Photos (Phase 1: " + p1Sec
-                    + "). Enriching metadata: " + p.enrichDone + " / " + p.enrichTotal);
+            statusDetailView.setText(p.totalActive + MorpheStrings.t(" items already visible in Photos (Phase 1: ") + p1Sec
+                    + MorpheStrings.t("). Enriching metadata: ") + p.enrichDone + " / " + p.enrichTotal);
             progressBar.setIndeterminate(false);
             progressBar.setMax(Math.max(1, p.enrichTotal));
             progressBar.setProgress(Math.min(p.enrichDone, Math.max(1, p.enrichTotal)));
@@ -642,44 +644,44 @@ public final class UsbScannerActivity extends Activity {
             }
 
             StringBuilder sb = new StringBuilder();
-            sb.append(String.format(Locale.US, "%,d total indexed (USB/SAF: %,d", total, safCount));
-            if (fsCount > 0) sb.append(String.format(Locale.US, ", Direct: %,d", fsCount));
-            sb.append(String.format(Locale.US, ", Phone: %,d)", nativeCount));
+            sb.append(String.format(Locale.US, MorpheStrings.t("%,d total indexed (USB/SAF: %,d"), total, safCount));
+            if (fsCount > 0) sb.append(String.format(Locale.US, MorpheStrings.t(", Direct: %,d"), fsCount));
+            sb.append(String.format(Locale.US, MorpheStrings.t(", Phone: %,d)"), nativeCount));
             if (p.lastPhase1ElapsedMs > 0L) {
-                sb.append(String.format(Locale.US, "\nLast fast scan: %.1fs", p.lastPhase1ElapsedMs / 1000.0));
+                sb.append(String.format(Locale.US, MorpheStrings.t("\nLast fast scan: %.1fs"), p.lastPhase1ElapsedMs / 1000.0));
                 if (p.phase1Restored > 0) {
-                    sb.append(String.format(Locale.US, " (restored %,d cached)", p.phase1Restored));
+                    sb.append(String.format(Locale.US, MorpheStrings.t(" (restored %,d cached)"), p.phase1Restored));
                 }
             }
 
             if (extTotal > 0 && smartOnly && targetTotal == 0) {
-                statusTitleView.setText("Scanner Ready (Smart Mode)");
-                setBadge("READY", colorSuccess);
-                sb.append("\n0 USB backup folders ON (0 background reads \u2022 Back up now works on demand)");
+                statusTitleView.setText(MorpheStrings.t("Scanner Ready (Smart Mode)"));
+                setBadge(MorpheStrings.t("READY"), colorSuccess);
+                sb.append(MorpheStrings.t("\n0 USB backup folders ON (0 background reads \u2022 Back up now works on demand)"));
                 progressBar.setVisibility(View.GONE);
             } else if (targetTotal > 0 && targetCached < targetTotal) {
                 int pct = (int) ((targetCached * 100L) / targetTotal);
-                statusTitleView.setText(smartOnly ? "Hashing Backed-Up Folders" : "Caching SHA-1 Fingerprints");
+                statusTitleView.setText(smartOnly ? MorpheStrings.t("Hashing Backed-Up Folders") : MorpheStrings.t("Caching SHA-1 Fingerprints"));
                 setBadge("HASHING " + pct + "%", colorAccent);
                 sb.append(String.format(Locale.US,
-                        "\n%s (SHA-1): %,d / %,d (%d%%) \u2022 %s",
-                        smartOnly ? "Backup folders" : "Backup-ready",
+                        MorpheStrings.t("\n%s (SHA-1): %,d / %,d (%d%%) \u2022 %s"),
+                        smartOnly ? MorpheStrings.t("Backup folders") : MorpheStrings.t("Backup-ready"),
                         targetCached, targetTotal, pct, UsbScannerConfig.getHashingSpeedLabel(speedMode)));
                 progressBar.setIndeterminate(false);
                 progressBar.setMax(targetTotal);
                 progressBar.setProgress(targetCached);
                 progressBar.setVisibility(View.VISIBLE);
             } else if (targetTotal > 0) {
-                statusTitleView.setText("Scanner Ready");
-                setBadge("READY", colorSuccess);
+                statusTitleView.setText(MorpheStrings.t("Scanner Ready"));
+                setBadge(MorpheStrings.t("READY"), colorSuccess);
                 sb.append(String.format(Locale.US,
-                        "\n%s (SHA-1): %,d / %,d (100%% \u2022 instant replug)",
-                        smartOnly ? "Backup folders" : "Backup-ready",
+                        MorpheStrings.t("\n%s (SHA-1): %,d / %,d (100%% \u2022 instant replug)"),
+                        smartOnly ? MorpheStrings.t("Backup folders") : MorpheStrings.t("Backup-ready"),
                         targetCached, targetTotal));
                 progressBar.setVisibility(View.GONE);
             } else {
-                statusTitleView.setText("Scanner Active");
-                setBadge("ACTIVE", colorSuccess);
+                statusTitleView.setText(MorpheStrings.t("Scanner Active"));
+                setBadge(MorpheStrings.t("ACTIVE"), colorSuccess);
                 progressBar.setVisibility(View.GONE);
             }
             statusDetailView.setText(sb.toString());
@@ -700,7 +702,7 @@ public final class UsbScannerActivity extends Activity {
         List<Uri> safUris = UsbScannerConfig.getAuthorizedSafTreeUris(this);
         if (safUris.isEmpty()) {
             TextView empty = new TextView(this);
-            empty.setText("No authorized folders yet. Tap Grant on a detected USB drive above or \"+ Add Any Folder\".");
+            empty.setText(MorpheStrings.t("No authorized folders yet. Tap Grant on a detected USB drive above or \"+ Add Any Folder\"."));
             empty.setTextColor(colorTextSecondary);
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             empty.setPadding(0, dp(4), 0, dp(4));
@@ -731,7 +733,7 @@ public final class UsbScannerActivity extends Activity {
             int count = db.getActiveCountForSafTree(treeUri.toString());
             boolean reachable = isSafTreeReachable(treeUri);
             TextView subView = new TextView(this);
-            subView.setText((reachable ? "Mounted" : "Unplugged / Unavailable") + " \u2022 " + count + " items");
+            subView.setText((reachable ? MorpheStrings.t("Mounted") : MorpheStrings.t("Unplugged / Unavailable")) + " \u2022 " + count + MorpheStrings.t(" items"));
             subView.setTextColor(reachable ? colorSuccess : colorTextSecondary);
             subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             info.addView(subView);
@@ -739,7 +741,7 @@ public final class UsbScannerActivity extends Activity {
             row.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView removeBtn = new TextView(this);
-            removeBtn.setText("Remove");
+            removeBtn.setText(MorpheStrings.t("Remove"));
             removeBtn.setTextColor(colorDanger);
             removeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             removeBtn.setTypeface(Typeface.DEFAULT_BOLD);
@@ -755,7 +757,7 @@ public final class UsbScannerActivity extends Activity {
                         refreshDrivesList();
                     });
                 }).start();
-                Toast.makeText(this, "Removed folder", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, MorpheStrings.t("Removed folder"), Toast.LENGTH_SHORT).show();
             });
             row.addView(removeBtn);
             drivesContainer.addView(row);
@@ -788,13 +790,13 @@ public final class UsbScannerActivity extends Activity {
         int extTotal = db.getActiveExternalCount();
         int extCached = db.getActiveExternalCachedSha1Count();
         long sha1Hits = UsbMediaStoreBridge.getSha1CacheHits();
-        String hitsSuffix = sha1Hits > 0L ? String.format(Locale.US, " \u2022 %,d replug hits", sha1Hits) : "";
+        String hitsSuffix = sha1Hits > 0L ? String.format(Locale.US, MorpheStrings.t(" \u2022 %,d replug hits"), sha1Hits) : "";
         String sha1Line = (extTotal > 0)
-                ? String.format(Locale.US, "SHA-1 cache: %,d / %,d (%d%%)%s",
+                ? String.format(Locale.US, MorpheStrings.t("SHA-1 cache: %,d / %,d (%d%%)%s"),
                         extCached, extTotal, (int) ((extCached * 100L) / extTotal), hitsSuffix)
-                : String.format(Locale.US, "SHA-1 cache: %,d stored%s", cachedSha1, hitsSuffix);
+                : String.format(Locale.US, MorpheStrings.t("SHA-1 cache: %,d stored%s"), cachedSha1, hitsSuffix);
         cacheSummaryView.setText(String.format(Locale.US,
-                "%s\nSAF temp cache: %.1f MB / %.0f MB (auto LRU, videos always stream)",
+                MorpheStrings.t("%s\nSAF temp cache: %.1f MB / %.0f MB (auto LRU, videos always stream)"),
                 sha1Line,
                 usedBytes / (1024.0 * 1024.0),
                 limitBytes / (1024.0 * 1024.0)));
@@ -806,14 +808,14 @@ public final class UsbScannerActivity extends Activity {
         container.setPadding(0, dp(6), 0, dp(6));
 
         TextView t = new TextView(this);
-        t.setText("USB hashing speed");
+        t.setText(MorpheStrings.t("USB hashing speed"));
         t.setTextColor(colorTextPrimary);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         container.addView(t);
 
         TextView s = new TextView(this);
-        s.setText("Controls one-time SHA-1 hashing speed & drive heat (Balanced = 1 stream, 35 MB/s + auto thermal backoff). Viewing, playback & uploads stay full speed.");
+        s.setText(MorpheStrings.t("Controls one-time SHA-1 hashing speed & drive heat (Balanced = 1 stream, 35 MB/s + auto thermal backoff). Viewing, playback & uploads stay full speed."));
         s.setTextColor(colorTextSecondary);
         s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         s.setPadding(0, dp(2), 0, dp(8));
@@ -821,7 +823,7 @@ public final class UsbScannerActivity extends Activity {
 
         LinearLayout pillRow = new LinearLayout(this);
         pillRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] labels = new String[]{"Cool (20)", "Balanced (35)", "Fast (Max)"};
+        String[] labels = new String[]{MorpheStrings.t("Cool (20)"), MorpheStrings.t("Balanced (35)"), MorpheStrings.t("Fast (Max)")};
         for (int i = 0; i < 3; i++) {
             final int mode = i;
             TextView pill = new TextView(this);
@@ -834,7 +836,7 @@ public final class UsbScannerActivity extends Activity {
                 UsbScannerConfig.setHashingSpeedMode(this, mode);
                 refreshSpeedModePills();
                 updateStatusCard();
-                Toast.makeText(this, "USB hashing: " + UsbScannerConfig.getHashingSpeedLabel(mode),
+                Toast.makeText(this, MorpheStrings.t("USB hashing: ") + UsbScannerConfig.getHashingSpeedLabel(mode),
                         Toast.LENGTH_SHORT).show();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);

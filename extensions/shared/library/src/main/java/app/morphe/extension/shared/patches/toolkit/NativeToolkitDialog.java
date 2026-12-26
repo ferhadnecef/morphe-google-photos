@@ -1,5 +1,7 @@
 package app.morphe.extension.shared.patches.toolkit;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DatePickerDialog;
@@ -179,12 +181,12 @@ public class NativeToolkitDialog {
     private static Runnable sRepopulateAlbumCardsRunnable = null;
     private static volatile boolean sLockedFolderAuthenticated = false;
     public enum SortOrder {
-        DATE_DESC("Date (Newest first)", "Newest"),
-        DATE_ASC("Date (Oldest first)", "Oldest"),
-        SIZE_DESC("File Size (Largest first)", "Largest"),
-        SIZE_ASC("File Size (Smallest first)", "Smallest"),
-        QUOTA_DESC("Cloud Quota Impact", "Quota"),
-        NAME_ASC("File Name (A → Z)", "Name");
+        DATE_DESC(MorpheStrings.t("Date (Newest first)"), MorpheStrings.t("Newest")),
+        DATE_ASC(MorpheStrings.t("Date (Oldest first)"), MorpheStrings.t("Oldest")),
+        SIZE_DESC(MorpheStrings.t("File Size (Largest first)"), MorpheStrings.t("Largest")),
+        SIZE_ASC(MorpheStrings.t("File Size (Smallest first)"), MorpheStrings.t("Smallest")),
+        QUOTA_DESC(MorpheStrings.t("Cloud Quota Impact"), MorpheStrings.t("Quota")),
+        NAME_ASC(MorpheStrings.t("File Name (A → Z)"), MorpheStrings.t("Name"));
 
         public final String fullLabel;
         public final String shortLabel;
@@ -206,7 +208,7 @@ public class NativeToolkitDialog {
                 showDialogInternal(activity);
             } catch (Throwable t) {
                 Logger.printException(() -> "Error showing NativeToolkitDialog", t);
-                Toast.makeText(activity, "Error opening Toolkit: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, MorpheStrings.t("Error opening Toolkit: ") + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -279,7 +281,7 @@ public class NativeToolkitDialog {
                 backDrawable = new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_ARROW_BACK, theme.textPrimary);
             }
             View btnBack = MorpheUiPrimitives.createHeaderIconButton(
-                    activity, backDrawable, density, theme, "Navigate back", dialog::dismiss);
+                    activity, backDrawable, density, theme, MorpheStrings.t("Navigate back"), dialog::dismiss);
             ((LinearLayout.LayoutParams) btnBack.getLayoutParams()).setMargins((int) (-8 * density), 0, (int) (4 * density), 0);
             topBar.addView(btnBack);
         } else {
@@ -307,7 +309,7 @@ public class NativeToolkitDialog {
         titleCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Google Photos Toolkit");
+        tvTitle.setText(MorpheStrings.t("Google Photos Toolkit"));
         tvTitle.setTextSize(18f);
         tvTitle.setTextColor(theme.textPrimary);
         tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -330,8 +332,8 @@ public class NativeToolkitDialog {
         });
 
         TextView tvSub = new TextView(activity);
-        String accLabel = currentAccount != null ? currentAccount.accountName : "No Account";
-        tvSub.setText(accLabel + " (Active Account)");
+        String accLabel = currentAccount != null ? currentAccount.accountName : MorpheStrings.t("No Account");
+        tvSub.setText(accLabel + " " + MorpheStrings.t("(Active Account)"));
         tvSub.setTextSize(11.5f);
         tvSub.setTextColor(theme.textSecondary);
         titleCol.addView(tvSub);
@@ -340,7 +342,7 @@ public class NativeToolkitDialog {
         View btnRefresh = MorpheUiPrimitives.createHeaderIconButton(
                 activity,
                 new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_REFRESH, theme.textSecondary),
-                density, theme, "Refresh toolkit", null);
+                density, theme, MorpheStrings.t("Refresh toolkit"), null);
         topBar.addView(btnRefresh);
 
         View btnClose = null;
@@ -348,7 +350,7 @@ public class NativeToolkitDialog {
             btnClose = MorpheUiPrimitives.createHeaderIconButton(
                     activity,
                     new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CLOSE, theme.textSecondary),
-                    density, theme, "Close toolkit", null);
+                    density, theme, MorpheStrings.t("Close toolkit"), null);
             topBar.addView(btnClose);
         }
         root.addView(topBar);
@@ -423,9 +425,9 @@ public class NativeToolkitDialog {
                 boolean hasClusters = DuplicateFinder.getLastScanState() != null
                         && !DuplicateFinder.getLastScanState().clusters.isEmpty();
                 btnKeepRuleRef[0].setVisibility(currentCriteria.similarityThreshold > 0 && hasClusters ? View.VISIBLE : View.GONE);
-                btnKeepRuleRef[0].setText("Keep: " + activeKeepRuleRef[0].label);
+                btnKeepRuleRef[0].setText(MorpheStrings.t("Keep: ") + activeKeepRuleRef[0].label);
             }
-            tvScanButtonLabel.setText("Scan & Filter (" + allQueriedItems.size() + ")");
+            tvScanButtonLabel.setText(MorpheStrings.f("Scan & Filter (%d)", allQueriedItems.size()));
             int consuming = 0;
             int freeCount = 0;
             long totalQuotaBytes = 0;
@@ -449,15 +451,15 @@ public class NativeToolkitDialog {
                     if (it.isDuplicate) dupCount++;
                     if (it.clusterId > clusterCount) clusterCount = it.clusterId;
                 }
-                tvResultsStatus.setText(clusterCount + " duplicate sets (" + dupCount + " duplicates selected, "
-                        + (allQueriedItems.size() - dupCount) + " kept) • Total "
-                        + StorageScanner.formatBytes(totalActualBytes) + " (Consumed "
-                        + StorageScanner.formatBytes(totalQuotaBytes) + ")");
+                tvResultsStatus.setText(MorpheStrings.f("%d duplicate sets (%d duplicates selected, %d kept) • Total %s (Consumed %s)",
+                        clusterCount, dupCount, (allQueriedItems.size() - dupCount),
+                        StorageScanner.formatBytes(totalActualBytes),
+                        StorageScanner.formatBytes(totalQuotaBytes)));
             } else {
-                tvResultsStatus.setText(allQueriedItems.size() + " matched ("
-                        + StorageScanner.formatBytes(totalActualBytes) + ") • " + consuming
-                        + " consumed (" + StorageScanner.formatBytes(totalQuotaBytes) + ") • "
-                        + freeCount + " free (" + StorageScanner.formatBytes(totalFreeBytes) + ")");
+                tvResultsStatus.setText(MorpheStrings.f("%d matched (%s) • %d consumed (%s) • %d free (%s)",
+                        allQueriedItems.size(), StorageScanner.formatBytes(totalActualBytes),
+                        consuming, StorageScanner.formatBytes(totalQuotaBytes),
+                        freeCount, StorageScanner.formatBytes(totalFreeBytes)));
             }
             currentPageRef[0] = 0;
             if (updateSelectionSummaryRef[0] != null) updateSelectionSummaryRef[0].run();
@@ -472,8 +474,8 @@ public class NativeToolkitDialog {
         runScanRef[0] = () -> {
             final int scanSeq = sScanSequence.incrementAndGet();
             MAIN_HANDLER.post(() -> {
-                tvResultsStatus.setText("Scanning media matching filters...");
-                tvScanButtonLabel.setText("Scanning...");
+                tvResultsStatus.setText(MorpheStrings.t("Scanning media matching filters..."));
+                tvScanButtonLabel.setText(MorpheStrings.t("Scanning..."));
                 if (sProgressBar != null) sProgressBar.setVisibility(View.VISIBLE);
             });
             THREAD_POOL.execute(() -> {
@@ -501,7 +503,7 @@ public class NativeToolkitDialog {
                                 DuplicateFinder.clampCompareLimit(currentCriteria.compareLimit));
                         MAIN_HANDLER.post(() -> {
                             if (scanSeq == sScanSequence.get()) {
-                                tvResultsStatus.setText("Hashing up to " + maxCandidates + " items (64-bit dHash)...");
+                                tvResultsStatus.setText(MorpheStrings.f("Hashing up to %d items (64-bit dHash)...", maxCandidates));
                             }
                         });
                         int accId = currentAccount != null ? currentAccount.accountId : 0;
@@ -513,7 +515,7 @@ public class NativeToolkitDialog {
                                 it -> fetchThumbSync(activity, it.remoteUrl != null ? it.remoteUrl : "", accId),
                                 (done, total) -> MAIN_HANDLER.post(() -> {
                                     if (scanSeq == sScanSequence.get()) {
-                                        tvResultsStatus.setText("Hashing similarity " + done + " / " + total + "...");
+                                        tvResultsStatus.setText(MorpheStrings.f("Hashing similarity %d / %d...", done, total));
                                     }
                                 }),
                                 () -> scanSeq != sScanSequence.get()
@@ -554,10 +556,10 @@ public class NativeToolkitDialog {
                         ToolkitBatchPlanner.BatchSelection batch = selectSmartBatchKeys(
                                 activity, finalResults, budget, true, newSelectedKeys);
                         final String batchNote = batch.selectedIndices.isEmpty()
-                                ? "Not enough free device storage after 5 GB safety reserve."
-                                : ("Smart Batch: " + batch.selectedIndices.size() + " item(s) ("
-                                + StorageScanner.formatBytes(batch.totalBytes) + ")"
-                                + (batch.skippedAlreadyDone > 0 ? " • " + batch.skippedAlreadyDone + " already exported skipped" : ""));
+                                ? MorpheStrings.t("Not enough free device storage after 5 GB safety reserve.")
+                                : (MorpheStrings.f("Smart Batch: %d item(s) (%s)", batch.selectedIndices.size(),
+                                StorageScanner.formatBytes(batch.totalBytes))
+                                + (batch.skippedAlreadyDone > 0 ? MorpheStrings.f(" • %d already exported skipped", batch.skippedAlreadyDone) : ""));
                         MAIN_HANDLER.post(() -> Toast.makeText(activity, batchNote, Toast.LENGTH_LONG).show());
                     } else {
                         for (StorageScanner.MediaItem it : finalResults) {
@@ -578,8 +580,8 @@ public class NativeToolkitDialog {
                     MAIN_HANDLER.post(() -> {
                         if (scanSeq != sScanSequence.get()) return;
                         if (sProgressBar != null) sProgressBar.setVisibility(View.GONE);
-                        tvScanButtonLabel.setText("Scan & Filter");
-                        tvResultsStatus.setText("Scan error: " + t.getMessage());
+                        tvScanButtonLabel.setText(MorpheStrings.t("Scan & Filter"));
+                        tvResultsStatus.setText(MorpheStrings.t("Scan error: ") + t.getMessage());
                     });
                 }
             });
@@ -679,7 +681,7 @@ public class NativeToolkitDialog {
         exportBanner.addView(tvExportBanner);
 
         TextView btnBannerResume = new TextView(activity);
-        btnBannerResume.setText("Resume");
+        btnBannerResume.setText(MorpheStrings.t("Resume"));
         btnBannerResume.setTextSize(12f);
         btnBannerResume.setTypeface(null, Typeface.BOLD);
         btnBannerResume.setTextColor(theme.onPrimary);
@@ -694,7 +696,7 @@ public class NativeToolkitDialog {
         exportBanner.addView(btnBannerResume);
 
         TextView btnBannerQueue = new TextView(activity);
-        btnBannerQueue.setText("View Queue");
+        btnBannerQueue.setText(MorpheStrings.t("View Queue"));
         btnBannerQueue.setTextSize(12f);
         btnBannerQueue.setTypeface(null, Typeface.BOLD);
         btnBannerQueue.setTextColor(theme.textPrimary);
@@ -716,7 +718,7 @@ public class NativeToolkitDialog {
             if ((snap.state == ExportSessionLedger.SessionState.RUNNING || snap.state == ExportSessionLedger.SessionState.PAUSED)
                     && remaining > 0) {
                 exportBanner.setVisibility(View.VISIBLE);
-                String prefix = snap.state == ExportSessionLedger.SessionState.RUNNING ? "Downloading" : "Export paused";
+                String prefix = snap.state == ExportSessionLedger.SessionState.RUNNING ? MorpheStrings.t("Downloading") : MorpheStrings.t("Export paused");
                 tvExportBanner.setText(prefix + " • " + MediaExportEngine.formatBytes(snap.downloadedBytes)
                         + " / " + MediaExportEngine.formatBytes(snap.totalEstimatedBytes)
                         + " (" + remaining + " left)");
@@ -787,14 +789,14 @@ public class NativeToolkitDialog {
         sourceHeaderRow.addView(badge1);
 
         TextView tvSourceTitle = new TextView(activity);
-        tvSourceTitle.setText("Choose Source");
+        tvSourceTitle.setText(MorpheStrings.t("Choose Source"));
         tvSourceTitle.setTextSize(14f);
         tvSourceTitle.setTypeface(null, Typeface.BOLD);
         tvSourceTitle.setTextColor(theme.textPrimary);
         sourceHeaderRow.addView(tvSourceTitle);
 
         TextView tvSourceActiveBadge = new TextView(activity);
-        tvSourceActiveBadge.setText(currentCriteria.source.displayName);
+        tvSourceActiveBadge.setText(MorpheStrings.sourceName(currentCriteria.source.displayName));
         tvSourceActiveBadge.setTextSize(10.5f);
         tvSourceActiveBadge.setTypeface(null, Typeface.BOLD);
         tvSourceActiveBadge.setTextColor(theme.onPrimaryContainer);
@@ -845,7 +847,7 @@ public class NativeToolkitDialog {
                 }
 
                 TextView pill = new TextView(activity);
-                pill.setText(src.displayName);
+                pill.setText(MorpheStrings.sourceName(src.displayName));
                 pill.setTextSize(11f);
                 pill.setTypeface(null, Typeface.BOLD);
                 pill.setClickable(true);
@@ -892,7 +894,7 @@ public class NativeToolkitDialog {
 
             for (StorageScanner.SourceType src : sources) {
                 TextView pill = new TextView(activity);
-                pill.setText(src.displayName);
+                pill.setText(MorpheStrings.sourceName(src.displayName));
                 pill.setTextSize(13f);
                 pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
                 pill.setGravity(Gravity.CENTER);
@@ -954,7 +956,7 @@ public class NativeToolkitDialog {
             pill.setOnClickListener(v -> {
                 Runnable applySourceChange = () -> {
                     currentCriteria.source = src;
-                    tvSourceActiveBadge.setText(src.displayName);
+                    tvSourceActiveBadge.setText(MorpheStrings.sourceName(src.displayName));
                     for (int j = 0; j < sources.length; j++) {
                         boolean sel = (sources[j] == currentCriteria.source);
                         sourceViews.get(j).setTextColor(sel ? theme.onPrimary : theme.textPrimary);
@@ -966,7 +968,7 @@ public class NativeToolkitDialog {
                     }
                     int count = updateFilterVisibility(activity, src, filterCardsRef[0], filtersAccordionContainerRef[0], density);
                     if (tvFiltersTitleRef[0] != null) {
-                        tvFiltersTitleRef[0].setText("Configure Filters (" + count + ")");
+                        tvFiltersTitleRef[0].setText(MorpheStrings.f("Configure Filters (%d)", count));
                     }
                     updateActionStates(src, currentCriteria, actionButtonsMap);
                     onFilterChanged.run();
@@ -977,7 +979,7 @@ public class NativeToolkitDialog {
                         sLockedFolderAuthenticated = true;
                         applySourceChange.run();
                     }, () -> {
-                        Toast.makeText(activity, "Biometric authentication required to view Locked Folder", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.t("Biometric authentication required to view Locked Folder"), Toast.LENGTH_SHORT).show();
                     });
                     return;
                 }
@@ -1011,7 +1013,7 @@ public class NativeToolkitDialog {
 
         TextView tvFiltersTitle = new TextView(activity);
         tvFiltersTitleRef[0] = tvFiltersTitle;
-        tvFiltersTitle.setText("Configure Filters");
+        tvFiltersTitle.setText(MorpheStrings.t("Configure Filters"));
         tvFiltersTitle.setTextSize(14f);
         tvFiltersTitle.setTypeface(null, Typeface.BOLD);
         tvFiltersTitle.setTextColor(theme.textPrimary);
@@ -1022,7 +1024,7 @@ public class NativeToolkitDialog {
         tvFiltersActiveBadge.setTypeface(null, Typeface.BOLD);
         tvFiltersActiveBadge.setTextColor(theme.textSecondary);
         tvFiltersActiveBadge.setBackground(createRoundedDrawable(theme.surfaceContainer, 10 * density));
-        tvFiltersActiveBadge.setText("All Media (No filters)");
+        tvFiltersActiveBadge.setText(MorpheStrings.t("All Media (No filters)"));
         tvFiltersActiveBadge.setSingleLine(true);
         tvFiltersActiveBadge.setEllipsize(TextUtils.TruncateAt.END);
         int fabPadH = (int) (7 * density);
@@ -1073,12 +1075,12 @@ public class NativeToolkitDialog {
 
         filterCardsRef[0] = build21FiltersAccordion(activity, filtersAccordionContainer, density, theme, onFilterChanged);
         int initialFilterCount = updateFilterVisibility(activity, currentCriteria.source, filterCardsRef[0], filtersAccordionContainer, density);
-        tvFiltersTitle.setText("Configure Filters (" + initialFilterCount + ")");
+        tvFiltersTitle.setText(MorpheStrings.f("Configure Filters (%d)", initialFilterCount));
 
         // Scan / Filter Trigger Buttons
 
         TextView btnResetFilters = new TextView(activity);
-        btnResetFilters.setText("Reset Filters");
+        btnResetFilters.setText(MorpheStrings.t("Reset Filters"));
         btnResetFilters.setTextSize(13.5f);
         btnResetFilters.setTypeface(null, Typeface.BOLD);
         btnResetFilters.setTextColor(theme.textPrimary);
@@ -1102,7 +1104,7 @@ public class NativeToolkitDialog {
         btnApplyScan.setPadding((int) (16 * density), (int) (10 * density), (int) (16 * density), (int) (10 * density));
         btnApplyScan.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.4f));
 
-        tvScanButtonLabel.setText("Apply & Scan");
+        tvScanButtonLabel.setText(MorpheStrings.t("Apply & Scan"));
         tvScanButtonLabel.setTextSize(13.5f);
         tvScanButtonLabel.setTypeface(null, Typeface.BOLD);
         tvScanButtonLabel.setTextColor(theme.onPrimary);
@@ -1120,7 +1122,7 @@ public class NativeToolkitDialog {
                     summary.append(activeList.get(i).first);
                 }
                 if (activeList.size() > 2) summary.append("...");
-                tvFiltersActiveBadge.setText(activeCount + " Active: " + summary.toString());
+                tvFiltersActiveBadge.setText(MorpheStrings.f("%d Active: %s", activeCount, summary.toString()));
                 tvFiltersActiveBadge.setTextColor(theme.onPrimaryContainer);
                 tvFiltersActiveBadge.setBackground(createRoundedDrawable(theme.primaryContainer, 10 * density));
                 tvFiltersActiveBadge.setVisibility(View.VISIBLE);
@@ -1165,7 +1167,7 @@ public class NativeToolkitDialog {
                     item.second.run();
                     filterCardsRef[0] = build21FiltersAccordion(activity, filtersAccordionContainer, density, theme, onFilterChanged);
                     int cCount = updateFilterVisibility(activity, currentCriteria.source, filterCardsRef[0], filtersAccordionContainer, density);
-                    if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText("Configure Filters (" + cCount + ")");
+                    if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText(MorpheStrings.f("Configure Filters (%d)", cCount));
                     onFilterChanged.run();
                 });
                 chipsContainer.addView(chip);
@@ -1199,9 +1201,9 @@ public class NativeToolkitDialog {
             currentCriteria.source = savedSource;
             filterCardsRef[0] = build21FiltersAccordion(activity, filtersAccordionContainer, density, theme, onFilterChanged);
             int rCount = updateFilterVisibility(activity, currentCriteria.source, filterCardsRef[0], filtersAccordionContainer, density);
-            if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText("Configure Filters (" + rCount + ")");
+            if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText(MorpheStrings.f("Configure Filters (%d)", rCount));
             onFilterChanged.run();
-            Toast.makeText(activity, "Reset all filters to default", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Reset all filters to default"), Toast.LENGTH_SHORT).show();
         });
 
         btnApplyScan.setOnClickListener(v -> {
@@ -1237,14 +1239,14 @@ public class NativeToolkitDialog {
         actionHeaderRow.addView(badge3);
 
         TextView tvActionsTitle = new TextView(activity);
-        tvActionsTitle.setText("Choose Action (16)");
+        tvActionsTitle.setText(MorpheStrings.t("Choose Action (16)"));
         tvActionsTitle.setTextSize(14f);
         tvActionsTitle.setTypeface(null, Typeface.BOLD);
         tvActionsTitle.setTextColor(theme.textPrimary);
         actionHeaderRow.addView(tvActionsTitle);
 
         TextView tvActionsActiveBadge = new TextView(activity);
-        tvActionsActiveBadge.setText("0 selected");
+        tvActionsActiveBadge.setText(MorpheStrings.t("0 selected"));
         tvActionsActiveBadge.setTextSize(10.5f);
         tvActionsActiveBadge.setTypeface(null, Typeface.BOLD);
         tvActionsActiveBadge.setTextColor(theme.onPrimaryContainer);
@@ -1331,7 +1333,7 @@ public class NativeToolkitDialog {
         resultsHeader.setOrientation(LinearLayout.VERTICAL);
         resultsHeader.setPadding(0, (int) (8 * density), 0, (int) (6 * density));
 
-        LinearLayout resTitleRow = createSectionHeader(activity, 4, "Matched Media Results", density, theme);
+        LinearLayout resTitleRow = createSectionHeader(activity, 4, MorpheStrings.t("Matched Media Results"), density, theme);
         resultsHeader.addView(resTitleRow);
 
         HorizontalScrollView hControlsScroll = new HorizontalScrollView(activity);
@@ -1348,7 +1350,7 @@ public class NativeToolkitDialog {
 
         TextView btnSelectDuplicates = new TextView(activity);
         btnSelectDuplicatesRef[0] = btnSelectDuplicates;
-        btnSelectDuplicates.setText("Duplicates");
+        btnSelectDuplicates.setText(MorpheStrings.t("Duplicates"));
         btnSelectDuplicates.setTextSize(12f);
         btnSelectDuplicates.setTypeface(null, Typeface.BOLD);
         btnSelectDuplicates.setTextColor(theme.primary);
@@ -1367,7 +1369,7 @@ public class NativeToolkitDialog {
 
         TextView btnKeepRule = new TextView(activity);
         btnKeepRuleRef[0] = btnKeepRule;
-        btnKeepRule.setText("Keep: " + activeKeepRuleRef[0].label);
+        btnKeepRule.setText(MorpheStrings.t("Keep: ") + activeKeepRuleRef[0].label);
         btnKeepRule.setTextSize(12f);
         btnKeepRule.setTypeface(null, Typeface.BOLD);
         btnKeepRule.setTextColor(theme.textPrimary);
@@ -1385,7 +1387,7 @@ public class NativeToolkitDialog {
         controlsRow.addView(btnKeepRule);
 
         TextView btnSelectAll = new TextView(activity);
-        btnSelectAll.setText("All");
+        btnSelectAll.setText(MorpheStrings.t("All"));
         btnSelectAll.setTextSize(12f);
         btnSelectAll.setTypeface(null, Typeface.BOLD);
         btnSelectAll.setTextColor(theme.textPrimary);
@@ -1402,7 +1404,7 @@ public class NativeToolkitDialog {
         controlsRow.addView(btnSelectAll);
 
         TextView btnSmartBatch = new TextView(activity);
-        btnSmartBatch.setText("Smart Batch");
+        btnSmartBatch.setText(MorpheStrings.t("Smart Batch"));
         btnSmartBatch.setTextSize(12f);
         btnSmartBatch.setTypeface(null, Typeface.BOLD);
         btnSmartBatch.setTextColor(theme.onPrimaryContainer);
@@ -1419,7 +1421,7 @@ public class NativeToolkitDialog {
         controlsRow.addView(btnSmartBatch);
 
         TextView btnClearSelect = new TextView(activity);
-        btnClearSelect.setText("None");
+        btnClearSelect.setText(MorpheStrings.t("None"));
         btnClearSelect.setTextSize(12f);
         btnClearSelect.setTypeface(null, Typeface.BOLD);
         btnClearSelect.setTextColor(theme.textSecondary);
@@ -1457,7 +1459,7 @@ public class NativeToolkitDialog {
         controlsRow.addView(btnSort);
 
         TextView btnToggleView = new TextView(activity);
-        btnToggleView.setText(isGridViewRef[0] ? "Grid" : "List");
+        btnToggleView.setText(isGridViewRef[0] ? MorpheStrings.t("Grid") : MorpheStrings.t("List"));
         btnToggleView.setTextSize(12f);
         btnToggleView.setTypeface(null, Typeface.BOLD);
         btnToggleView.setTextColor(theme.onPrimaryContainer);
@@ -1478,7 +1480,7 @@ public class NativeToolkitDialog {
         hControlsScroll.addView(controlsRow);
         resultsHeader.addView(hControlsScroll);
 
-        tvResultsStatus.setText("Scanning items...");
+        tvResultsStatus.setText(MorpheStrings.t("Scanning items..."));
         tvResultsStatus.setTextSize(12.5f);
         tvResultsStatus.setTextColor(theme.textSecondary);
         tvResultsStatus.setPadding(0, (int) (4 * density), 0, 0);
@@ -1492,7 +1494,7 @@ public class NativeToolkitDialog {
         updateSelectionSummaryRef[0] = () -> {
             int selCount = selectedMediaKeys.size();
             if (selCount <= 0) {
-                tvActionsActiveBadge.setText("0 selected");
+                tvActionsActiveBadge.setText(MorpheStrings.t("0 selected"));
                 return;
             }
             long selTotalBytes = 0;
@@ -1503,9 +1505,9 @@ public class NativeToolkitDialog {
                     if (it.quotaBytes > 0) selQuotaBytes += it.quotaBytes;
                 }
             }
-            String selLabel = selCount + " sel • " + StorageScanner.formatBytes(selTotalBytes);
+            String selLabel = MorpheStrings.f("%d sel • %s", selCount, StorageScanner.formatBytes(selTotalBytes));
             if (selQuotaBytes > 0 && selQuotaBytes < selTotalBytes) {
-                selLabel += " (" + StorageScanner.formatBytes(selQuotaBytes) + " quota)";
+                selLabel += MorpheStrings.f(" (%s quota)", StorageScanner.formatBytes(selQuotaBytes));
             }
             tvActionsActiveBadge.setText(selLabel);
         };
@@ -1541,7 +1543,7 @@ public class NativeToolkitDialog {
             MorpheUiPrimitives.showStyledAlertDialog(
                     activity,
                     new android.app.AlertDialog.Builder(activity)
-                            .setTitle("Keep one item per duplicate set")
+                            .setTitle(MorpheStrings.t("Keep one item per duplicate set"))
                             .setSingleChoiceItems(labels, checked, (dlg, which) -> {
                                 DuplicateFinder.KeepRule chosen = rules[which];
                                 activeKeepRuleRef[0] = chosen;
@@ -1563,7 +1565,7 @@ public class NativeToolkitDialog {
                                 }
                                 dlg.dismiss();
                             })
-                            .setNegativeButton("Cancel", null));
+                            .setNegativeButton(MorpheStrings.t("Cancel"), null));
         });
 
         btnSelectAll.setOnClickListener(v -> {
@@ -1589,7 +1591,7 @@ public class NativeToolkitDialog {
 
         btnToggleView.setOnClickListener(v -> {
             isGridViewRef[0] = !isGridViewRef[0];
-            btnToggleView.setText(isGridViewRef[0] ? "Grid" : "List");
+            btnToggleView.setText(isGridViewRef[0] ? MorpheStrings.t("Grid") : MorpheStrings.t("List"));
             Drawable tvVec = new MaterialVectorDrawable(
                     isGridViewRef[0] ? MaterialVectorDrawable.TYPE_GRID : MaterialVectorDrawable.TYPE_LIST, theme.onPrimaryContainer);
             tvVec.setBounds(0, 0, (int) (14 * density), (int) (14 * density));
@@ -1610,7 +1612,7 @@ public class NativeToolkitDialog {
             }
             if (updateSelectionSummaryRef[0] != null) updateSelectionSummaryRef[0].run();
 
-            tvSourceActiveBadge.setText(currentCriteria.source.displayName);
+            tvSourceActiveBadge.setText(MorpheStrings.sourceName(currentCriteria.source.displayName));
             for (int j = 0; j < sources.length; j++) {
                 boolean sel = (sources[j] == currentCriteria.source);
                 sourceViews.get(j).setTextColor(sel ? theme.onPrimary : theme.textPrimary);
@@ -1622,7 +1624,7 @@ public class NativeToolkitDialog {
             }
             filterCardsRef[0] = build21FiltersAccordion(activity, filtersAccordionContainer, density, theme, onFilterChanged);
             int rCount = updateFilterVisibility(activity, currentCriteria.source, filterCardsRef[0], filtersAccordionContainer, density);
-            if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText("Configure Filters (" + rCount + ")");
+            if (tvFiltersTitleRef[0] != null) tvFiltersTitleRef[0].setText(MorpheStrings.f("Configure Filters (%d)", rCount));
             updateActionStates(currentCriteria.source, currentCriteria, actionButtonsMap);
             if (updateChipsAndBadgeRef[0] != null) updateChipsAndBadgeRef[0].run();
 
@@ -1641,7 +1643,7 @@ public class NativeToolkitDialog {
 
     btnRefresh.setOnClickListener(v -> {
         if (onRefreshRef[0] != null) onRefreshRef[0].run();
-        Toast.makeText(activity, "Toolkit refreshed", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, MorpheStrings.t("Toolkit refreshed"), Toast.LENGTH_SHORT).show();
     });
 
         if (btnClose != null) {
@@ -1823,7 +1825,7 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (14 * density));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Select Target Albums");
+        tvTitle.setText(MorpheStrings.t("Select Target Albums"));
         tvTitle.setTextSize(15f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
@@ -1839,7 +1841,7 @@ public class NativeToolkitDialog {
         box.addView(scroll);
 
         TextView btnDone = new TextView(activity);
-        btnDone.setText("Done");
+        btnDone.setText(MorpheStrings.t("Done"));
         btnDone.setTextSize(12.5f);
         btnDone.setTypeface(null, Typeface.BOLD);
         btnDone.setTextColor(theme.onPrimary);
@@ -1917,7 +1919,7 @@ public class NativeToolkitDialog {
         for (int i = 0; i < sources.length; i++) {
             final StorageScanner.SourceType src = sources[i];
             TextView pill = new TextView(activity);
-            pill.setText(src.displayName);
+            pill.setText(MorpheStrings.sourceName(src.displayName));
             pill.setTextSize(11f);
             pill.setTypeface(null, Typeface.BOLD);
             pill.setGravity(Gravity.CENTER);
@@ -1951,7 +1953,7 @@ public class NativeToolkitDialog {
                         sLockedFolderAuthenticated = true;
                         applySourceChange.run();
                     }, () -> {
-                        Toast.makeText(activity, "Biometric authentication required to view Locked Folder", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.t("Biometric authentication required to view Locked Folder"), Toast.LENGTH_SHORT).show();
                     });
                     return;
                 }
@@ -1985,7 +1987,7 @@ public class NativeToolkitDialog {
         fsTopBar.addView(step2Header);
 
         TextView tvStudioBadge = new TextView(activity);
-        tvStudioBadge.setText("18 Available • 0 Active");
+        tvStudioBadge.setText(MorpheStrings.t("18 Available • 0 Active"));
         tvStudioBadge.setTextSize(10f);
         tvStudioBadge.setTypeface(null, Typeface.BOLD);
         tvStudioBadge.setTextColor(theme.onPrimaryContainer);
@@ -1999,7 +2001,7 @@ public class NativeToolkitDialog {
         fsTopBar.addView(tvStudioBadge);
 
         TextView btnResetFilters = new TextView(activity);
-        btnResetFilters.setText("Reset");
+        btnResetFilters.setText(MorpheStrings.t("Reset"));
         btnResetFilters.setTextSize(10.5f);
         btnResetFilters.setTypeface(null, Typeface.BOLD);
         btnResetFilters.setTextColor(theme.primary);
@@ -2020,10 +2022,10 @@ public class NativeToolkitDialog {
         categoryTabsGroup.setPadding((int) (2 * density), (int) (2 * density), (int) (2 * density), (int) (2 * density));
 
         String[] categoryTitles = new String[]{
-                "Time & Dimensions (4)",
-                "Media & Storage (4)",
-                "Status & Flags (6)",
-                "Search & Sort (4)"
+                MorpheStrings.t("Time & Dimensions (4)"),
+                MorpheStrings.t("Media & Storage (4)"),
+                MorpheStrings.t("Status & Flags (6)"),
+                MorpheStrings.t("Search & Sort (4)")
         };
         int[] categoryIcons = new int[]{
                 MaterialVectorDrawable.TYPE_CALENDAR,
@@ -2078,7 +2080,7 @@ public class NativeToolkitDialog {
 
         Runnable updateFilterBadge = () -> {
             int active = getActiveFilterList(currentCriteria).size();
-            tvStudioBadge.setText("18 Available • " + active + " Active");
+            tvStudioBadge.setText(MorpheStrings.f("18 Available • %d Active", active));
         };
 
         // ── Panel 0: Time & Dimensions ──
@@ -2097,7 +2099,7 @@ public class NativeToolkitDialog {
         p0DateHdr.setPadding(0, 0, 0, (int) (3 * density));
 
         TextView tvDateIntervalTitle = new TextView(activity);
-        tvDateIntervalTitle.setText("Date Interval");
+        tvDateIntervalTitle.setText(MorpheStrings.t("Date Interval"));
         tvDateIntervalTitle.setTextSize(11f);
         tvDateIntervalTitle.setTypeface(null, Typeface.BOLD);
         tvDateIntervalTitle.setTextColor(theme.textPrimary);
@@ -2110,7 +2112,7 @@ public class NativeToolkitDialog {
         View p0dHdrSpacer = new View(activity);
         p0DateHdr.addView(p0dHdrSpacer, new LinearLayout.LayoutParams(0, 0, 1f));
 
-        LinearLayout grpRange = createSegmentedGroup(activity, new String[]{"Include", "Exclude"},
+        LinearLayout grpRange = createSegmentedGroup(activity, new String[]{MorpheStrings.t("Include"), MorpheStrings.t("Exclude")},
                 "exclude".equals(currentCriteria.intervalType) ? 1 : 0, density, theme, idx -> {
                     currentCriteria.intervalType = (idx == 1) ? "exclude" : "include";
                     updateFilterBadge.run();
@@ -2121,7 +2123,7 @@ public class NativeToolkitDialog {
         grpRange.setLayoutParams(grpRangeLp);
         p0DateHdr.addView(grpRange);
 
-        LinearLayout grpDateType = createSegmentedGroup(activity, new String[]{"Taken", "Uploaded"},
+        LinearLayout grpDateType = createSegmentedGroup(activity, new String[]{MorpheStrings.t("Taken"), MorpheStrings.t("Uploaded")},
                 "uploaded".equals(currentCriteria.dateType) ? 1 : 0, density, theme, idx -> {
                     currentCriteria.dateType = (idx == 1) ? "uploaded" : "taken";
                     updateFilterBadge.run();
@@ -2141,7 +2143,7 @@ public class NativeToolkitDialog {
         TextView btnFrom = new TextView(activity);
         btnFrom.setText(currentCriteria.lowerBoundaryDate > 0
                 ? (dFmt.format(new Date(currentCriteria.lowerBoundaryDate)) + " " + tFmt.format(new Date(currentCriteria.lowerBoundaryDate)))
-                : "From: Any Date");
+                : MorpheStrings.t("From: Any Date"));
         btnFrom.setTextSize(10.5f);
         btnFrom.setTypeface(null, Typeface.BOLD);
         btnFrom.setTextColor(currentCriteria.lowerBoundaryDate > 0 ? theme.primary : theme.textSecondary);
@@ -2165,7 +2167,7 @@ public class NativeToolkitDialog {
         TextView btnTo = new TextView(activity);
         btnTo.setText(currentCriteria.higherBoundaryDate > 0
                 ? (dFmt.format(new Date(currentCriteria.higherBoundaryDate)) + " " + tFmt.format(new Date(currentCriteria.higherBoundaryDate)))
-                : "To: Any Date");
+                : MorpheStrings.t("To: Any Date"));
         btnTo.setTextSize(10.5f);
         btnTo.setTypeface(null, Typeface.BOLD);
         btnTo.setTextColor(currentCriteria.higherBoundaryDate > 0 ? theme.primary : theme.textSecondary);
@@ -2180,7 +2182,7 @@ public class NativeToolkitDialog {
         p0DateRow.addView(btnTo);
 
         TextView btnDateClear = new TextView(activity);
-        btnDateClear.setText("Clear");
+        btnDateClear.setText(MorpheStrings.t("Clear"));
         btnDateClear.setTextSize(10.5f);
         btnDateClear.setTypeface(null, Typeface.BOLD);
         btnDateClear.setTextColor(theme.isDark ? 0xFFFFB4AB : 0xFFBA1A1A);
@@ -2234,9 +2236,9 @@ public class NativeToolkitDialog {
         btnDateClear.setOnClickListener(v -> {
             currentCriteria.lowerBoundaryDate = 0;
             currentCriteria.higherBoundaryDate = 0;
-            btnFrom.setText("From: Any Date");
+            btnFrom.setText(MorpheStrings.t("From: Any Date"));
             btnFrom.setTextColor(theme.textSecondary);
-            btnTo.setText("To: Any Date");
+            btnTo.setText(MorpheStrings.t("To: Any Date"));
             btnTo.setTextColor(theme.textSecondary);
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2263,7 +2265,7 @@ public class NativeToolkitDialog {
         colSize.setOrientation(LinearLayout.VERTICAL);
         colSize.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView tvSizeTitle = new TextView(activity);
-        tvSizeTitle.setText("Size (MB)");
+        tvSizeTitle.setText(MorpheStrings.t("Size (MB)"));
         tvSizeTitle.setTextSize(10.5f);
         tvSizeTitle.setTypeface(null, Typeface.BOLD);
         tvSizeTitle.setTextColor(theme.textPrimary);
@@ -2271,11 +2273,11 @@ public class NativeToolkitDialog {
         LinearLayout rowSizeIn = new LinearLayout(activity);
         rowSizeIn.setOrientation(LinearLayout.HORIZONTAL);
         rowSizeIn.setGravity(Gravity.CENTER_VERTICAL);
-        EditText etMinSize = createFilterStudioInput(activity, "> Min", currentCriteria.lowerBoundarySize > 0 ? StorageScanner.formatBytes(currentCriteria.lowerBoundarySize) : "", density, theme, s -> {
+        EditText etMinSize = createFilterStudioInput(activity, MorpheStrings.t("> Min"), currentCriteria.lowerBoundarySize > 0 ? StorageScanner.formatBytes(currentCriteria.lowerBoundarySize) : "", density, theme, s -> {
             currentCriteria.lowerBoundarySize = parseBytesInput(s);
             updateFilterBadge.run();
         }, onFilterChanged);
-        EditText etMaxSize = createFilterStudioInput(activity, "< Max", currentCriteria.higherBoundarySize > 0 ? StorageScanner.formatBytes(currentCriteria.higherBoundarySize) : "", density, theme, s -> {
+        EditText etMaxSize = createFilterStudioInput(activity, MorpheStrings.t("< Max"), currentCriteria.higherBoundarySize > 0 ? StorageScanner.formatBytes(currentCriteria.higherBoundarySize) : "", density, theme, s -> {
             currentCriteria.higherBoundarySize = parseBytesInput(s);
             updateFilterBadge.run();
         }, onFilterChanged);
@@ -2299,7 +2301,7 @@ public class NativeToolkitDialog {
         colRes.setOrientation(LinearLayout.VERTICAL);
         colRes.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView tvResTitle = new TextView(activity);
-        tvResTitle.setText("Resolution");
+        tvResTitle.setText(MorpheStrings.t("Resolution"));
         tvResTitle.setTextSize(10.5f);
         tvResTitle.setTypeface(null, Typeface.BOLD);
         tvResTitle.setTextColor(theme.textPrimary);
@@ -2307,11 +2309,11 @@ public class NativeToolkitDialog {
         LinearLayout rowResIn = new LinearLayout(activity);
         rowResIn.setOrientation(LinearLayout.HORIZONTAL);
         rowResIn.setGravity(Gravity.CENTER_VERTICAL);
-        EditText etMinRes = createFilterStudioInput(activity, "Min px", currentCriteria.minWidth > 0 ? String.valueOf(currentCriteria.minWidth) : "", density, theme, s -> {
+        EditText etMinRes = createFilterStudioInput(activity, MorpheStrings.t("Min px"), currentCriteria.minWidth > 0 ? String.valueOf(currentCriteria.minWidth) : "", density, theme, s -> {
             try { currentCriteria.minWidth = Integer.parseInt(s); } catch (Exception e) { currentCriteria.minWidth = 0; }
             updateFilterBadge.run();
         }, onFilterChanged);
-        EditText etMaxRes = createFilterStudioInput(activity, "Max px", currentCriteria.maxWidth > 0 ? String.valueOf(currentCriteria.maxWidth) : "", density, theme, s -> {
+        EditText etMaxRes = createFilterStudioInput(activity, MorpheStrings.t("Max px"), currentCriteria.maxWidth > 0 ? String.valueOf(currentCriteria.maxWidth) : "", density, theme, s -> {
             try { currentCriteria.maxWidth = Integer.parseInt(s); } catch (Exception e) { currentCriteria.maxWidth = 0; }
             updateFilterBadge.run();
         }, onFilterChanged);
@@ -2335,7 +2337,7 @@ public class NativeToolkitDialog {
         colDur.setOrientation(LinearLayout.VERTICAL);
         colDur.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView tvDurTitle = new TextView(activity);
-        tvDurTitle.setText("Duration (s)");
+        tvDurTitle.setText(MorpheStrings.t("Duration (s)"));
         tvDurTitle.setTextSize(10.5f);
         tvDurTitle.setTypeface(null, Typeface.BOLD);
         tvDurTitle.setTextColor(theme.textPrimary);
@@ -2343,11 +2345,11 @@ public class NativeToolkitDialog {
         LinearLayout rowDurIn = new LinearLayout(activity);
         rowDurIn.setOrientation(LinearLayout.HORIZONTAL);
         rowDurIn.setGravity(Gravity.CENTER_VERTICAL);
-        EditText etMinDur = createFilterStudioInput(activity, "Min s", currentCriteria.minDuration > 0 ? String.valueOf(currentCriteria.minDuration) : "", density, theme, s -> {
+        EditText etMinDur = createFilterStudioInput(activity, MorpheStrings.t("Min s"), currentCriteria.minDuration > 0 ? String.valueOf(currentCriteria.minDuration) : "", density, theme, s -> {
             try { currentCriteria.minDuration = Float.parseFloat(s); } catch (Exception e) { currentCriteria.minDuration = 0; }
             updateFilterBadge.run();
         }, onFilterChanged);
-        EditText etMaxDur = createFilterStudioInput(activity, "Max s", currentCriteria.maxDuration > 0 ? String.valueOf(currentCriteria.maxDuration) : "", density, theme, s -> {
+        EditText etMaxDur = createFilterStudioInput(activity, MorpheStrings.t("Max s"), currentCriteria.maxDuration > 0 ? String.valueOf(currentCriteria.maxDuration) : "", density, theme, s -> {
             try { currentCriteria.maxDuration = Float.parseFloat(s); } catch (Exception e) { currentCriteria.maxDuration = 0; }
             updateFilterBadge.run();
         }, onFilterChanged);
@@ -2377,13 +2379,13 @@ public class NativeToolkitDialog {
         LinearLayout colType = new LinearLayout(activity);
         colType.setOrientation(LinearLayout.VERTICAL);
         TextView tvType = new TextView(activity);
-        tvType.setText("Media Type");
+        tvType.setText(MorpheStrings.t("Media Type"));
         tvType.setTextSize(10.5f);
         tvType.setTypeface(null, Typeface.BOLD);
         tvType.setTextColor(theme.textPrimary);
         colType.addView(tvType);
         int typeIdx = "image".equals(currentCriteria.mediaType) ? 1 : "video".equals(currentCriteria.mediaType) ? 2 : "live".equals(currentCriteria.mediaType) ? 3 : 0;
-        colType.addView(createSegmentedGroup(activity, new String[]{"Any", "Photo", "Video", "Live"}, typeIdx, density, theme, idx -> {
+        colType.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Photo"), MorpheStrings.t("Video"), MorpheStrings.t("Live")}, typeIdx, density, theme, idx -> {
             currentCriteria.mediaType = (idx == 1) ? "image" : (idx == 2) ? "video" : (idx == 3) ? "live" : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2397,13 +2399,13 @@ public class NativeToolkitDialog {
         LinearLayout colQuality = new LinearLayout(activity);
         colQuality.setOrientation(LinearLayout.VERTICAL);
         TextView tvQual = new TextView(activity);
-        tvQual.setText("Quality");
+        tvQual.setText(MorpheStrings.t("Quality"));
         tvQual.setTextSize(10.5f);
         tvQual.setTypeface(null, Typeface.BOLD);
         tvQual.setTextColor(theme.textPrimary);
         colQuality.addView(tvQual);
         int qualIdx = "original".equals(currentCriteria.quality) ? 1 : "storage-saver".equals(currentCriteria.quality) ? 2 : 0;
-        colQuality.addView(createSegmentedGroup(activity, new String[]{"Any", "Original", "Saver"}, qualIdx, density, theme, idx -> {
+        colQuality.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Original"), MorpheStrings.t("Saver")}, qualIdx, density, theme, idx -> {
             currentCriteria.quality = (idx == 1) ? "original" : (idx == 2) ? "storage-saver" : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2417,13 +2419,13 @@ public class NativeToolkitDialog {
         LinearLayout colQuota = new LinearLayout(activity);
         colQuota.setOrientation(LinearLayout.VERTICAL);
         TextView tvQuota = new TextView(activity);
-        tvQuota.setText("Storage Quota");
+        tvQuota.setText(MorpheStrings.t("Storage Quota"));
         tvQuota.setTextSize(10.5f);
         tvQuota.setTypeface(null, Typeface.BOLD);
         tvQuota.setTextColor(theme.textPrimary);
         colQuota.addView(tvQuota);
         int spaceIdx = (currentCriteria.space == StorageScanner.SpaceFilter.CONSUMING) ? 1 : (currentCriteria.space == StorageScanner.SpaceFilter.NON_CONSUMING) ? 2 : 0;
-        colQuota.addView(createSegmentedGroup(activity, new String[]{"Any", "Consuming", "Free"}, spaceIdx, density, theme, idx -> {
+        colQuota.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Consuming"), MorpheStrings.t("Free")}, spaceIdx, density, theme, idx -> {
             currentCriteria.space = (idx == 1) ? StorageScanner.SpaceFilter.CONSUMING : (idx == 2) ? StorageScanner.SpaceFilter.NON_CONSUMING : StorageScanner.SpaceFilter.ANY;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2437,17 +2439,17 @@ public class NativeToolkitDialog {
         LinearLayout colSim = new LinearLayout(activity);
         colSim.setOrientation(LinearLayout.VERTICAL);
         TextView tvSim = new TextView(activity);
-        tvSim.setText("Similarity Threshold");
+        tvSim.setText(MorpheStrings.t("Similarity Threshold"));
         tvSim.setTextSize(10.5f);
         tvSim.setTypeface(null, Typeface.BOLD);
         tvSim.setTextColor(theme.textPrimary);
         colSim.addView(tvSim);
-        EditText etSim = createFilterStudioInput(activity, "0.01 - 1.0 (e.g. 0.90)", currentCriteria.similarityThreshold > 0 ? String.valueOf(currentCriteria.similarityThreshold) : "", density, theme, s -> {
+        EditText etSim = createFilterStudioInput(activity, MorpheStrings.t("0.01 - 1.0 (e.g. 0.90)"), currentCriteria.similarityThreshold > 0 ? String.valueOf(currentCriteria.similarityThreshold) : "", density, theme, s -> {
             try { currentCriteria.similarityThreshold = Float.parseFloat(s); } catch (Exception e) { currentCriteria.similarityThreshold = 0; }
             updateFilterBadge.run();
         }, onFilterChanged);
         colSim.addView(etSim);
-        EditText etCompareCap = createFilterStudioInput(activity, "Compare Limit (100 - 50000)",
+        EditText etCompareCap = createFilterStudioInput(activity, MorpheStrings.t("Compare Limit (100 - 50000)"),
                 String.valueOf(DuplicateFinder.clampCompareLimit(currentCriteria.compareLimit)),
                 density, theme, s -> {
                     try {
@@ -2474,13 +2476,13 @@ public class NativeToolkitDialog {
         LinearLayout colBackup = new LinearLayout(activity);
         colBackup.setOrientation(LinearLayout.VERTICAL);
         TextView tvBkp = new TextView(activity);
-        tvBkp.setText("Backup");
+        tvBkp.setText(MorpheStrings.t("Backup"));
         tvBkp.setTextSize(10.5f);
         tvBkp.setTypeface(null, Typeface.BOLD);
         tvBkp.setTextColor(theme.textPrimary);
         colBackup.addView(tvBkp);
         int bkpIdx = "full".equals(currentCriteria.uploadStatus) ? 1 : 0;
-        colBackup.addView(createSegmentedGroup(activity, new String[]{"Any", "Cloud"}, bkpIdx, density, theme, idx -> {
+        colBackup.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Cloud")}, bkpIdx, density, theme, idx -> {
             currentCriteria.uploadStatus = (idx == 1) ? "full" : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2494,13 +2496,13 @@ public class NativeToolkitDialog {
         LinearLayout colArch = new LinearLayout(activity);
         colArch.setOrientation(LinearLayout.VERTICAL);
         TextView tvArch = new TextView(activity);
-        tvArch.setText("Archive");
+        tvArch.setText(MorpheStrings.t("Archive"));
         tvArch.setTextSize(10.5f);
         tvArch.setTypeface(null, Typeface.BOLD);
         tvArch.setTextColor(theme.textPrimary);
         colArch.addView(tvArch);
         int archIdx = Boolean.TRUE.equals(currentCriteria.archived) ? 1 : 0;
-        colArch.addView(createSegmentedGroup(activity, new String[]{"Active", "Archived"}, archIdx, density, theme, idx -> {
+        colArch.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Active"), MorpheStrings.t("Archived")}, archIdx, density, theme, idx -> {
             currentCriteria.archived = (idx == 1) ? Boolean.TRUE : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2514,13 +2516,13 @@ public class NativeToolkitDialog {
         LinearLayout colFav = new LinearLayout(activity);
         colFav.setOrientation(LinearLayout.VERTICAL);
         TextView tvFav = new TextView(activity);
-        tvFav.setText("Favorites");
+        tvFav.setText(MorpheStrings.t("Favorites"));
         tvFav.setTextSize(10.5f);
         tvFav.setTypeface(null, Typeface.BOLD);
         tvFav.setTextColor(theme.textPrimary);
         colFav.addView(tvFav);
         int favIdx = Boolean.TRUE.equals(currentCriteria.favorite) ? 1 : currentCriteria.excludeFavorites ? 2 : 0;
-        colFav.addView(createSegmentedGroup(activity, new String[]{"Any", "Only", "Omit"}, favIdx, density, theme, idx -> {
+        colFav.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Only"), MorpheStrings.t("Omit")}, favIdx, density, theme, idx -> {
             currentCriteria.favorite = (idx == 1) ? Boolean.TRUE : null;
             currentCriteria.excludeFavorites = (idx == 2);
             updateFilterBadge.run();
@@ -2535,13 +2537,13 @@ public class NativeToolkitDialog {
         LinearLayout colShared = new LinearLayout(activity);
         colShared.setOrientation(LinearLayout.VERTICAL);
         TextView tvSh = new TextView(activity);
-        tvSh.setText("Shared");
+        tvSh.setText(MorpheStrings.t("Shared"));
         tvSh.setTextSize(10.5f);
         tvSh.setTypeface(null, Typeface.BOLD);
         tvSh.setTextColor(theme.textPrimary);
         colShared.addView(tvSh);
         int shIdx = currentCriteria.excludeShared ? 1 : 0;
-        colShared.addView(createSegmentedGroup(activity, new String[]{"Include", "Omit"}, shIdx, density, theme, idx -> {
+        colShared.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Include"), MorpheStrings.t("Omit")}, shIdx, density, theme, idx -> {
             currentCriteria.excludeShared = (idx == 1);
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2555,13 +2557,13 @@ public class NativeToolkitDialog {
         LinearLayout colOwn = new LinearLayout(activity);
         colOwn.setOrientation(LinearLayout.VERTICAL);
         TextView tvOwn = new TextView(activity);
-        tvOwn.setText("Ownership");
+        tvOwn.setText(MorpheStrings.t("Ownership"));
         tvOwn.setTextSize(10.5f);
         tvOwn.setTypeface(null, Typeface.BOLD);
         tvOwn.setTextColor(theme.textPrimary);
         colOwn.addView(tvOwn);
         int ownIdx = Boolean.TRUE.equals(currentCriteria.owned) ? 1 : 0;
-        colOwn.addView(createSegmentedGroup(activity, new String[]{"Any", "Mine"}, ownIdx, density, theme, idx -> {
+        colOwn.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Mine")}, ownIdx, density, theme, idx -> {
             currentCriteria.owned = (idx == 1) ? Boolean.TRUE : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2575,13 +2577,13 @@ public class NativeToolkitDialog {
         LinearLayout colLoc = new LinearLayout(activity);
         colLoc.setOrientation(LinearLayout.VERTICAL);
         TextView tvLoc = new TextView(activity);
-        tvLoc.setText("Location");
+        tvLoc.setText(MorpheStrings.t("Location"));
         tvLoc.setTextSize(10.5f);
         tvLoc.setTypeface(null, Typeface.BOLD);
         tvLoc.setTextColor(theme.textPrimary);
         colLoc.addView(tvLoc);
         int locIdx = Boolean.TRUE.equals(currentCriteria.hasLocation) ? 1 : 0;
-        colLoc.addView(createSegmentedGroup(activity, new String[]{"Any", "GPS"}, locIdx, density, theme, idx -> {
+        colLoc.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("GPS")}, locIdx, density, theme, idx -> {
             currentCriteria.hasLocation = (idx == 1) ? Boolean.TRUE : null;
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2602,13 +2604,13 @@ public class NativeToolkitDialog {
         LinearLayout colSort = new LinearLayout(activity);
         colSort.setOrientation(LinearLayout.VERTICAL);
         TextView tvSo = new TextView(activity);
-        tvSo.setText("Sort Order");
+        tvSo.setText(MorpheStrings.t("Sort Order"));
         tvSo.setTextSize(10.5f);
         tvSo.setTypeface(null, Typeface.BOLD);
         tvSo.setTextColor(theme.textPrimary);
         colSort.addView(tvSo);
         int sortIdx = currentCriteria.sortBySize ? 1 : 0;
-        colSort.addView(createSegmentedGroup(activity, new String[]{"Date", "Size (Desc)"}, sortIdx, density, theme, idx -> {
+        colSort.addView(createSegmentedGroup(activity, new String[]{MorpheStrings.t("Date"), MorpheStrings.t("Size (Desc)")}, sortIdx, density, theme, idx -> {
             currentCriteria.sortBySize = (idx == 1);
             updateFilterBadge.run();
             onFilterChanged.run();
@@ -2622,12 +2624,12 @@ public class NativeToolkitDialog {
         LinearLayout colQuery = new LinearLayout(activity);
         colQuery.setOrientation(LinearLayout.VERTICAL);
         TextView tvQ = new TextView(activity);
-        tvQ.setText("Search Query");
+        tvQ.setText(MorpheStrings.t("Search Query"));
         tvQ.setTextSize(10.5f);
         tvQ.setTypeface(null, Typeface.BOLD);
         tvQ.setTextColor(theme.textPrimary);
         colQuery.addView(tvQ);
-        EditText etQuery = createFilterStudioInput(activity, "Query keywords...", currentCriteria.searchQuery != null ? currentCriteria.searchQuery : "", density, theme, s -> {
+        EditText etQuery = createFilterStudioInput(activity, MorpheStrings.t("Query keywords..."), currentCriteria.searchQuery != null ? currentCriteria.searchQuery : "", density, theme, s -> {
             currentCriteria.searchQuery = s;
             updateFilterBadge.run();
         }, onFilterChanged);
@@ -2641,12 +2643,12 @@ public class NativeToolkitDialog {
         LinearLayout colFile = new LinearLayout(activity);
         colFile.setOrientation(LinearLayout.VERTICAL);
         TextView tvFn = new TextView(activity);
-        tvFn.setText("Filename Regex");
+        tvFn.setText(MorpheStrings.t("Filename Regex"));
         tvFn.setTextSize(10.5f);
         tvFn.setTypeface(null, Typeface.BOLD);
         tvFn.setTextColor(theme.textPrimary);
         colFile.addView(tvFn);
-        EditText etFile = createFilterStudioInput(activity, "e.g. IMG_.*\\.jpg", currentCriteria.fileNameRegex != null ? currentCriteria.fileNameRegex : "", density, theme, s -> {
+        EditText etFile = createFilterStudioInput(activity, MorpheStrings.t("e.g. IMG_.*\\.jpg"), currentCriteria.fileNameRegex != null ? currentCriteria.fileNameRegex : "", density, theme, s -> {
             currentCriteria.fileNameRegex = s;
             updateFilterBadge.run();
         }, onFilterChanged);
@@ -2660,7 +2662,7 @@ public class NativeToolkitDialog {
         LinearLayout colDesc = new LinearLayout(activity);
         colDesc.setOrientation(LinearLayout.VERTICAL);
         TextView tvDc = new TextView(activity);
-        tvDc.setText("Caption / Target");
+        tvDc.setText(MorpheStrings.t("Caption / Target"));
         tvDc.setTextSize(10.5f);
         tvDc.setTypeface(null, Typeface.BOLD);
         tvDc.setTextColor(theme.textPrimary);
@@ -2668,7 +2670,7 @@ public class NativeToolkitDialog {
 
         if (currentCriteria.source == StorageScanner.SourceType.ALBUMS) {
             TextView btnAlbums = new TextView(activity);
-            btnAlbums.setText(!currentCriteria.albumsInclude.isEmpty() ? (currentCriteria.albumsInclude.size() + " Albums Selected") : "Select Albums...");
+            btnAlbums.setText(!currentCriteria.albumsInclude.isEmpty() ? (MorpheStrings.f("%d Albums Selected", currentCriteria.albumsInclude.size())) : MorpheStrings.t("Select Albums..."));
             btnAlbums.setTextSize(11f);
             btnAlbums.setTypeface(null, Typeface.BOLD);
             btnAlbums.setTextColor(theme.primary);
@@ -2678,7 +2680,7 @@ public class NativeToolkitDialog {
             btnAlbums.setOnClickListener(v -> showTabletAlbumSelectionDialog(activity, theme, density, onFilterChanged));
             colDesc.addView(btnAlbums);
         } else {
-            EditText etDesc = createFilterStudioInput(activity, "Caption text...", currentCriteria.descriptionRegex != null ? currentCriteria.descriptionRegex : "", density, theme, s -> {
+            EditText etDesc = createFilterStudioInput(activity, MorpheStrings.t("Caption text..."), currentCriteria.descriptionRegex != null ? currentCriteria.descriptionRegex : "", density, theme, s -> {
                 currentCriteria.descriptionRegex = s;
                 updateFilterBadge.run();
             }, onFilterChanged);
@@ -2700,7 +2702,7 @@ public class NativeToolkitDialog {
             updateTabStyles.run();
             updateFilterBadge.run();
             onFilterChanged.run();
-            Toast.makeText(activity, "Filters reset", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Filters reset"), Toast.LENGTH_SHORT).show();
         });
 
         View div2 = new View(activity);
@@ -2758,24 +2760,24 @@ public class NativeToolkitDialog {
         actionsGrid.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         String[][] actionDefsRow1 = new String[][]{
-                {"toNewAlbum", "New Album", String.valueOf(MaterialVectorDrawable.TYPE_ADD)},
-                {"toExistingAlbum", "Add to Album", String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
-                {"removeFromAlbum", "Remove Album", String.valueOf(MaterialVectorDrawable.TYPE_COLLAPSE)},
-                {"setDateFromFilename", "Date Name", String.valueOf(MaterialVectorDrawable.TYPE_CALENDAR)},
-                {"toArchive", "Archive", String.valueOf(MaterialVectorDrawable.TYPE_ARCHIVE)},
-                {"unArchive", "Un-Archive", String.valueOf(MaterialVectorDrawable.TYPE_EXPAND)},
-                {"toFavorite", "Favorite", String.valueOf(MaterialVectorDrawable.TYPE_STAR)}
+                {"toNewAlbum", MorpheStrings.t("New Album"), String.valueOf(MaterialVectorDrawable.TYPE_ADD)},
+                {"toExistingAlbum", MorpheStrings.t("Add to Album"), String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
+                {"removeFromAlbum", MorpheStrings.t("Remove Album"), String.valueOf(MaterialVectorDrawable.TYPE_COLLAPSE)},
+                {"setDateFromFilename", MorpheStrings.t("Date Name"), String.valueOf(MaterialVectorDrawable.TYPE_CALENDAR)},
+                {"toArchive", MorpheStrings.t("Archive"), String.valueOf(MaterialVectorDrawable.TYPE_ARCHIVE)},
+                {"unArchive", MorpheStrings.t("Un-Archive"), String.valueOf(MaterialVectorDrawable.TYPE_EXPAND)},
+                {"toFavorite", MorpheStrings.t("Favorite"), String.valueOf(MaterialVectorDrawable.TYPE_STAR)}
         };
 
         String[][] actionDefsRow2 = new String[][]{
-                {"unFavorite", "Un-Favorite", String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
-                {"lock", "To Locker", String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
-                {"unLock", "Unlock", String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
-                {"toTrash", "Trash", String.valueOf(MaterialVectorDrawable.TYPE_DELETE)},
-                {"restoreTrash", "Restore", String.valueOf(MaterialVectorDrawable.TYPE_REFRESH)},
-                {"exportDcim", "Export DCIM", String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
-                {"safeOffload", "Safe Offload", String.valueOf(MaterialVectorDrawable.TYPE_SHIELD)},
-                {"exportMetadata", "Export CSV", String.valueOf(MaterialVectorDrawable.TYPE_EXPORT)}
+                {"unFavorite", MorpheStrings.t("Un-Favorite"), String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
+                {"lock", MorpheStrings.t("To Locker"), String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
+                {"unLock", MorpheStrings.t("Unlock"), String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
+                {"toTrash", MorpheStrings.t("Trash"), String.valueOf(MaterialVectorDrawable.TYPE_DELETE)},
+                {"restoreTrash", MorpheStrings.t("Restore"), String.valueOf(MaterialVectorDrawable.TYPE_REFRESH)},
+                {"exportDcim", MorpheStrings.t("Export DCIM"), String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
+                {"safeOffload", MorpheStrings.t("Safe Offload"), String.valueOf(MaterialVectorDrawable.TYPE_SHIELD)},
+                {"exportMetadata", MorpheStrings.t("Export CSV"), String.valueOf(MaterialVectorDrawable.TYPE_EXPORT)}
         };
 
         ItemsProvider selectedItemsProvider = () -> {
@@ -2828,7 +2830,7 @@ public class NativeToolkitDialog {
                 btn.setOnClickListener(v -> {
                     if (btn.getAlpha() < 0.6f) {
                         String disabledHint = getActionDisabledHint(actionId, currentCriteria);
-                        Toast.makeText(activity, disabledHint != null ? disabledHint : "Action not applicable for current source", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, disabledHint != null ? disabledHint : MorpheStrings.t("Action not applicable for current source"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     performActionClick(activity, actionId, actionLabel, selectedItemsProvider, runScanRef, density, theme);
@@ -2865,7 +2867,7 @@ public class NativeToolkitDialog {
         LinearLayout step4Header = createStepBadgeWithLabel(activity, "4", "MATCHED MEDIA RESULTS", density, theme);
         tb.addView(step4Header);
 
-        tvResultsStatus.setText("Scanning media...");
+        tvResultsStatus.setText(MorpheStrings.t("Scanning media..."));
         tvResultsStatus.setTextSize(11f);
         tvResultsStatus.setTextColor(theme.textSecondary);
         LinearLayout.LayoutParams rsLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -2877,18 +2879,18 @@ public class NativeToolkitDialog {
         tb.addView(tbSpacer, new LinearLayout.LayoutParams(0, 0, 1f));
 
         TextView btnSort = createCanvasToolbarButton(activity, currentSortOrder.shortLabel, theme.textPrimary, density, theme);
-        TextView btnViewToggle = createCanvasToolbarButton(activity, isGridViewRef[0] ? "Grid" : "List", theme.onPrimaryContainer, density, theme);
+        TextView btnViewToggle = createCanvasToolbarButton(activity, isGridViewRef[0] ? MorpheStrings.t("Grid") : MorpheStrings.t("List"), theme.onPrimaryContainer, density, theme);
         btnViewToggle.setBackground(createActionPillDrawable(theme.primaryContainer, 8 * density));
 
         tb.addView(btnSort);
         tb.addView(btnViewToggle);
 
         TextView btnScan = new TextView(activity);
-        tvScanButtonLabel.setText("Apply & Scan");
+        tvScanButtonLabel.setText(MorpheStrings.t("Apply & Scan"));
         tvScanButtonLabel.setTextSize(11.5f);
         tvScanButtonLabel.setTypeface(null, Typeface.BOLD);
         tvScanButtonLabel.setTextColor(theme.onPrimary);
-        btnScan.setText("Apply & Scan");
+        btnScan.setText(MorpheStrings.t("Apply & Scan"));
         btnScan.setTextSize(11.5f);
         btnScan.setTypeface(null, Typeface.BOLD);
         btnScan.setTextColor(theme.onPrimary);
@@ -2935,7 +2937,7 @@ public class NativeToolkitDialog {
 
         btnViewToggle.setOnClickListener(v -> {
             isGridViewRef[0] = !isGridViewRef[0];
-            btnViewToggle.setText(isGridViewRef[0] ? "Grid" : "List");
+            btnViewToggle.setText(isGridViewRef[0] ? MorpheStrings.t("Grid") : MorpheStrings.t("List"));
             renderResults(activity, resultsListContainer, allQueriedItems, selectedMediaKeys, isGridViewRef[0], updateSelectionSummaryRef[0], density, theme, currentPageRef);
         });
 
@@ -2994,16 +2996,16 @@ public class NativeToolkitDialog {
             list.add(new Pair<>("Space: " + crit.space.name().toLowerCase(), () -> crit.space = StorageScanner.SpaceFilter.ANY));
         }
         if (crit.similarityThreshold > 0) {
-            list.add(new Pair<>("Similarity: " + (int) (crit.similarityThreshold * 100) + "%", () -> crit.similarityThreshold = 0f));
+            list.add(new Pair<>(MorpheStrings.f("Similarity: %d%%", (int) (crit.similarityThreshold * 100)), () -> crit.similarityThreshold = 0f));
         }
         if (crit.lowerBoundarySize > 0 || crit.higherBoundarySize > 0) {
-            list.add(new Pair<>("Size Range", () -> {
+            list.add(new Pair<>(MorpheStrings.t("Size Range"), () -> {
                 crit.lowerBoundarySize = 0;
                 crit.higherBoundarySize = 0;
             }));
         }
         if (crit.minWidth > 0 || crit.maxWidth > 0 || crit.minHeight > 0 || crit.maxHeight > 0) {
-            list.add(new Pair<>("Resolution", () -> {
+            list.add(new Pair<>(MorpheStrings.t("Resolution"), () -> {
                 crit.minWidth = 0;
                 crit.maxWidth = 0;
                 crit.minHeight = 0;
@@ -3026,13 +3028,13 @@ public class NativeToolkitDialog {
             list.add(new Pair<>("Upload: " + crit.uploadStatus, () -> crit.uploadStatus = null));
         }
         if (crit.archived != null) {
-            list.add(new Pair<>("Archived: " + (crit.archived ? "Yes" : "No"), () -> crit.archived = null));
+            list.add(new Pair<>("Archived: " + (crit.archived ? MorpheStrings.t("Yes") : MorpheStrings.t("No")), () -> crit.archived = null));
         }
         if (crit.owned != null) {
-            list.add(new Pair<>("Owned: " + (crit.owned ? "Yes" : "No"), () -> crit.owned = null));
+            list.add(new Pair<>("Owned: " + (crit.owned ? MorpheStrings.t("Yes") : MorpheStrings.t("No")), () -> crit.owned = null));
         }
         if (crit.hasLocation != null || crit.boundSouth != null) {
-            list.add(new Pair<>("Location", () -> {
+            list.add(new Pair<>(MorpheStrings.t("Location"), () -> {
                 crit.hasLocation = null;
                 crit.boundSouth = null;
                 crit.boundWest = null;
@@ -3041,7 +3043,7 @@ public class NativeToolkitDialog {
             }));
         }
         if (crit.favorite != null) {
-            list.add(new Pair<>("Favorite: " + (crit.favorite ? "Yes" : "No"), () -> crit.favorite = null));
+            list.add(new Pair<>("Favorite: " + (crit.favorite ? MorpheStrings.t("Yes") : MorpheStrings.t("No")), () -> crit.favorite = null));
         }
         if (crit.excludeShared) {
             list.add(new Pair<>("Excl. Shared", () -> crit.excludeShared = false));
@@ -3091,7 +3093,7 @@ public class NativeToolkitDialog {
         content.removeAllViews();
         if (availableAlbums.isEmpty()) {
             TextView tvEmpty = new TextView(activity);
-            tvEmpty.setText("No albums loaded.");
+            tvEmpty.setText(MorpheStrings.t("No albums loaded."));
             tvEmpty.setTextColor(theme.textSecondary);
             content.addView(tvEmpty);
         } else {
@@ -3131,9 +3133,9 @@ public class NativeToolkitDialog {
         Runnable[] excludeAlbumsBadgeRef = new Runnable[1];
 
         // 1. Select Albums
-        cards.put("includeAlbums", addFilterCard(activity, container, density, theme, expandedSet, "Select Albums",
-                "Target specific albums (Albums source)",
-                () -> currentCriteria.albumsInclude.isEmpty() ? null : currentCriteria.albumsInclude.size() + " selected",
+        cards.put("includeAlbums", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Select Albums"),
+                MorpheStrings.t("Target specific albums (Albums source)"),
+                () -> currentCriteria.albumsInclude.isEmpty() ? null : MorpheStrings.f("%d selected", currentCriteria.albumsInclude.size()),
                 (content, updateBadge) -> {
                     includeAlbumsContentRef[0] = content;
                     includeAlbumsBadgeRef[0] = updateBadge;
@@ -3141,11 +3143,11 @@ public class NativeToolkitDialog {
                 }));
 
         // 2. Search Query
-        cards.put("search", addFilterCard(activity, container, density, theme, expandedSet, "Search Query",
-                "Query search results",
+        cards.put("search", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Search Query"),
+                MorpheStrings.t("Query search results"),
                 () -> (currentCriteria.searchQuery != null && !currentCriteria.searchQuery.trim().isEmpty()) ? "\"" + currentCriteria.searchQuery.trim() + "\"" : null,
                 (content, updateBadge) -> {
-                    EditText et = createFilterInput(activity, density, theme, "Enter search query...");
+                    EditText et = createFilterInput(activity, density, theme, MorpheStrings.t("Enter search query..."));
                     et.setText(currentCriteria.searchQuery != null ? currentCriteria.searchQuery : "");
                     et.addTextChangedListener(new DebounceWatcher(s -> {
                         currentCriteria.searchQuery = s;
@@ -3155,8 +3157,8 @@ public class NativeToolkitDialog {
                 }));
 
         // 3. Exclude Albums
-        cards.put("excludeAlbums", addFilterCard(activity, container, density, theme, expandedSet, "Exclude Albums",
-                "Omit media present in selected albums",
+        cards.put("excludeAlbums", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Exclude Albums"),
+                MorpheStrings.t("Omit media present in selected albums"),
                 () -> currentCriteria.albumsExclude.isEmpty() ? null : currentCriteria.albumsExclude.size() + " excluded",
                 (content, updateBadge) -> {
                     excludeAlbumsContentRef[0] = content;
@@ -3165,34 +3167,34 @@ public class NativeToolkitDialog {
                 }));
 
         // 4. Date Interval
-        cards.put("dateInterval", addFilterCard(activity, container, density, theme, expandedSet, "Date Interval",
-                "Filter by capture or upload timestamps",
+        cards.put("dateInterval", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Date Interval"),
+                MorpheStrings.t("Filter by capture or upload timestamps"),
                 () -> {
                     SimpleDateFormat badgeFmt = new SimpleDateFormat("yyyy/MM/dd", Locale.getDefault());
                     if (currentCriteria.lowerBoundaryDate > 0 && currentCriteria.higherBoundaryDate > 0) {
                         return badgeFmt.format(new Date(currentCriteria.lowerBoundaryDate)) + " - " + badgeFmt.format(new Date(currentCriteria.higherBoundaryDate));
                     } else if (currentCriteria.lowerBoundaryDate > 0) {
-                        return "From " + badgeFmt.format(new Date(currentCriteria.lowerBoundaryDate));
+                        return MorpheStrings.t("From ") + badgeFmt.format(new Date(currentCriteria.lowerBoundaryDate));
                     } else if (currentCriteria.higherBoundaryDate > 0) {
-                        return "To " + badgeFmt.format(new Date(currentCriteria.higherBoundaryDate));
+                        return MorpheStrings.t("To ") + badgeFmt.format(new Date(currentCriteria.higherBoundaryDate));
                     }
                     return null;
                 },
                 (content, updateBadge) -> {
-                    LinearLayout rowFrom = createDateTimePickerRow(activity, density, theme, "From Date & Time:", currentCriteria.lowerBoundaryDate, epochMs -> {
+                    LinearLayout rowFrom = createDateTimePickerRow(activity, density, theme, MorpheStrings.t("From Date & Time:"), currentCriteria.lowerBoundaryDate, epochMs -> {
                         currentCriteria.lowerBoundaryDate = epochMs;
                         updateBadge.run();
                         if (onFilterChanged != null) onFilterChanged.run();
                     });
 
-                    LinearLayout rowTo = createDateTimePickerRow(activity, density, theme, "To Date & Time:", currentCriteria.higherBoundaryDate, epochMs -> {
+                    LinearLayout rowTo = createDateTimePickerRow(activity, density, theme, MorpheStrings.t("To Date & Time:"), currentCriteria.higherBoundaryDate, epochMs -> {
                         currentCriteria.higherBoundaryDate = epochMs;
                         updateBadge.run();
                         if (onFilterChanged != null) onFilterChanged.run();
                     });
                     addHorizontalOrStackedInputs(activity, content, density, rowFrom, rowTo);
 
-                    RadioGroup rgInt = createRadioGroup(activity, new String[]{"Include Range", "Exclude Range"},
+                    RadioGroup rgInt = createRadioGroup(activity, new String[]{MorpheStrings.t("Include Range"), MorpheStrings.t("Exclude Range")},
                             "include".equals(currentCriteria.intervalType) ? 0 : 1, theme, idx -> {
                                 currentCriteria.intervalType = idx == 0 ? "include" : "exclude";
                                 updateBadge.run();
@@ -3200,7 +3202,7 @@ public class NativeToolkitDialog {
                             });
                     content.addView(rgInt);
 
-                    RadioGroup rgType = createRadioGroup(activity, new String[]{"Date Taken", "Date Uploaded"},
+                    RadioGroup rgType = createRadioGroup(activity, new String[]{MorpheStrings.t("Date Taken"), MorpheStrings.t("Date Uploaded")},
                             "taken".equals(currentCriteria.dateType) ? 0 : 1, theme, idx -> {
                                 currentCriteria.dateType = idx == 0 ? "taken" : "uploaded";
                                 updateBadge.run();
@@ -3210,11 +3212,11 @@ public class NativeToolkitDialog {
                 }));
 
         // 5. Filename Regex
-        cards.put("filename", addFilterCard(activity, container, density, theme, expandedSet, "Filename",
-                "Regex matching on file name",
+        cards.put("filename", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Filename"),
+                MorpheStrings.t("Regex matching on file name"),
                 () -> (currentCriteria.fileNameRegex != null && !currentCriteria.fileNameRegex.trim().isEmpty()) ? currentCriteria.fileNameRegex.trim() : null,
                 (content, updateBadge) -> {
-                    EditText et = createFilterInput(activity, density, theme, "Regex (e.g. ^IMG_.*\\.jpg$)");
+                    EditText et = createFilterInput(activity, density, theme, MorpheStrings.t("Regex (e.g. ^IMG_.*\\.jpg$)"));
                     et.setText(currentCriteria.fileNameRegex != null ? currentCriteria.fileNameRegex : "");
                     et.addTextChangedListener(new DebounceWatcher(s -> {
                         currentCriteria.fileNameRegex = s;
@@ -3222,7 +3224,7 @@ public class NativeToolkitDialog {
                     }, onFilterChanged));
                     content.addView(et);
 
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Include Matches", "Exclude Matches"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Include Matches"), MorpheStrings.t("Exclude Matches")},
                             "include".equals(currentCriteria.fileNameMatchType) ? 0 : 1, theme, idx -> {
                                 currentCriteria.fileNameMatchType = idx == 0 ? "include" : "exclude";
                                 updateBadge.run();
@@ -3232,11 +3234,11 @@ public class NativeToolkitDialog {
                 }));
 
         // 6. Description Regex
-        cards.put("description", addFilterCard(activity, container, density, theme, expandedSet, "Description",
-                "Regex matching on caption/EXIF",
+        cards.put("description", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Description"),
+                MorpheStrings.t("Regex matching on caption/EXIF"),
                 () -> (currentCriteria.descriptionRegex != null && !currentCriteria.descriptionRegex.trim().isEmpty()) ? currentCriteria.descriptionRegex.trim() : null,
                 (content, updateBadge) -> {
-                    EditText et = createFilterInput(activity, density, theme, "Regex (e.g. vacation)");
+                    EditText et = createFilterInput(activity, density, theme, MorpheStrings.t("Regex (e.g. vacation)"));
                     et.setText(currentCriteria.descriptionRegex != null ? currentCriteria.descriptionRegex : "");
                     et.addTextChangedListener(new DebounceWatcher(s -> {
                         currentCriteria.descriptionRegex = s;
@@ -3244,7 +3246,7 @@ public class NativeToolkitDialog {
                     }, onFilterChanged));
                     content.addView(et);
 
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Include Matches", "Exclude Matches"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Include Matches"), MorpheStrings.t("Exclude Matches")},
                             "include".equals(currentCriteria.descriptionMatchType) ? 0 : 1, theme, idx -> {
                                 currentCriteria.descriptionMatchType = idx == 0 ? "include" : "exclude";
                                 updateBadge.run();
@@ -3254,14 +3256,14 @@ public class NativeToolkitDialog {
                 }));
 
         // 7. Space (Inside filters accordion!)
-        cards.put("space", addFilterCard(activity, container, density, theme, expandedSet, "Space",
-                "Filter storage quota impact",
-                () -> currentCriteria.space == StorageScanner.SpaceFilter.CONSUMING ? "Consuming Quota" :
-                        currentCriteria.space == StorageScanner.SpaceFilter.NON_CONSUMING ? "Non-Consuming" : null,
+        cards.put("space", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Space"),
+                MorpheStrings.t("Filter storage quota impact"),
+                () -> currentCriteria.space == StorageScanner.SpaceFilter.CONSUMING ? MorpheStrings.t("Consuming Quota") :
+                        currentCriteria.space == StorageScanner.SpaceFilter.NON_CONSUMING ? MorpheStrings.t("Non-Consuming") : null,
                 (content, updateBadge) -> {
                     int sel = currentCriteria.space == StorageScanner.SpaceFilter.CONSUMING ? 1 :
                             currentCriteria.space == StorageScanner.SpaceFilter.NON_CONSUMING ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Consuming Quota", "Non-Consuming (Free / 0 B)"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Consuming Quota"), MorpheStrings.t("Non-Consuming (Free / 0 B)")},
                             sel, theme, idx -> {
                                 currentCriteria.space = idx == 1 ? StorageScanner.SpaceFilter.CONSUMING :
                                         idx == 2 ? StorageScanner.SpaceFilter.NON_CONSUMING : StorageScanner.SpaceFilter.ANY;
@@ -3272,25 +3274,25 @@ public class NativeToolkitDialog {
                 }));
 
         // 8. Similarity
-        cards.put("similarity", addFilterCard(activity, container, density, theme, expandedSet, "Similarity",
-                "Group visually similar images via perceptual hashing",
+        cards.put("similarity", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Similarity"),
+                MorpheStrings.t("Group visually similar images via perceptual hashing"),
                 () -> currentCriteria.similarityThreshold > 0 ? "Threshold " + currentCriteria.similarityThreshold : null,
                 (content, updateBadge) -> {
                     TextView tvNote = new TextView(activity);
-                    tvNote.setText("Calculates 64-bit dHash/aHash distances between thumbnails to cluster duplicates.\nTip: Filter by Size, Date or Album first to quickly cluster candidates.");
+                    tvNote.setText(MorpheStrings.t("Calculates 64-bit dHash/aHash distances between thumbnails to cluster duplicates.\nTip: Filter by Size, Date or Album first to quickly cluster candidates."));
                     tvNote.setTextSize(11.5f);
                     tvNote.setTextColor(theme.textSecondary);
                     tvNote.setPadding(0, 0, 0, (int) (6 * density));
                     content.addView(tvNote);
 
-                    EditText etThresh = createFilterInput(activity, density, theme, "Threshold (0.01 - 1.0, e.g. 0.90)");
+                    EditText etThresh = createFilterInput(activity, density, theme, MorpheStrings.t("Threshold (0.01 - 1.0, e.g. 0.90)"));
                     if (currentCriteria.similarityThreshold > 0) etThresh.setText(String.valueOf(currentCriteria.similarityThreshold));
                     etThresh.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.similarityThreshold = Float.parseFloat(s); } catch (Exception e) { currentCriteria.similarityThreshold = 0; }
                         updateBadge.run();
                     }, onFilterChanged));
 
-                    EditText etCompareLimit = createFilterInput(activity, density, theme, "Compare Limit (100 - 50000, default: 5000)");
+                    EditText etCompareLimit = createFilterInput(activity, density, theme, MorpheStrings.t("Compare Limit (100 - 50000, default: 5000)"));
                     etCompareLimit.setText(String.valueOf(DuplicateFinder.clampCompareLimit(currentCriteria.compareLimit)));
                     etCompareLimit.addTextChangedListener(new DebounceWatcher(s -> {
                         try {
@@ -3304,8 +3306,8 @@ public class NativeToolkitDialog {
                 }));
 
         // 9. Size
-        cards.put("size", addFilterCard(activity, container, density, theme, expandedSet, "Size",
-                "Filter by file size (bytes or e.g. 5MB, 1.5GB)",
+        cards.put("size", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Size"),
+                MorpheStrings.t("Filter by file size (bytes or e.g. 5MB, 1.5GB)"),
                 () -> {
                     if (currentCriteria.lowerBoundarySize > 0 && currentCriteria.higherBoundarySize > 0) {
                         return StorageScanner.formatBytes(currentCriteria.lowerBoundarySize) + " - " + StorageScanner.formatBytes(currentCriteria.higherBoundarySize);
@@ -3317,14 +3319,14 @@ public class NativeToolkitDialog {
                     return null;
                 },
                 (content, updateBadge) -> {
-                    EditText etMin = createFilterInput(activity, density, theme, "More Than (e.g. 5MB, 5000000)");
+                    EditText etMin = createFilterInput(activity, density, theme, MorpheStrings.t("More Than (e.g. 5MB, 5000000)"));
                     if (currentCriteria.lowerBoundarySize > 0) etMin.setText(StorageScanner.formatBytes(currentCriteria.lowerBoundarySize));
                     etMin.addTextChangedListener(new DebounceWatcher(s -> {
                         currentCriteria.lowerBoundarySize = parseBytesInput(s);
                         updateBadge.run();
                     }, onFilterChanged));
 
-                    EditText etMax = createFilterInput(activity, density, theme, "Less Than (e.g. 50MB, 50000000)");
+                    EditText etMax = createFilterInput(activity, density, theme, MorpheStrings.t("Less Than (e.g. 50MB, 50000000)"));
                     if (currentCriteria.higherBoundarySize > 0) etMax.setText(StorageScanner.formatBytes(currentCriteria.higherBoundarySize));
                     etMax.addTextChangedListener(new DebounceWatcher(s -> {
                         currentCriteria.higherBoundarySize = parseBytesInput(s);
@@ -3334,18 +3336,18 @@ public class NativeToolkitDialog {
                 }));
 
         // 10. Resolution
-        cards.put("resolution", addFilterCard(activity, container, density, theme, expandedSet, "Resolution",
-                "Width and height in pixels",
-                () -> (currentCriteria.minWidth > 0 || currentCriteria.maxWidth > 0 || currentCriteria.minHeight > 0 || currentCriteria.maxHeight > 0) ? "Resolution set" : null,
+        cards.put("resolution", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Resolution"),
+                MorpheStrings.t("Width and height in pixels"),
+                () -> (currentCriteria.minWidth > 0 || currentCriteria.maxWidth > 0 || currentCriteria.minHeight > 0 || currentCriteria.maxHeight > 0) ? MorpheStrings.t("Resolution set") : null,
                 (content, updateBadge) -> {
-                    EditText etMinW = createFilterInput(activity, density, theme, "Min Width (px)");
+                    EditText etMinW = createFilterInput(activity, density, theme, MorpheStrings.t("Min Width (px)"));
                     if (currentCriteria.minWidth > 0) etMinW.setText(String.valueOf(currentCriteria.minWidth));
                     etMinW.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.minWidth = Integer.parseInt(s); } catch (Exception e) { currentCriteria.minWidth = 0; }
                         updateBadge.run();
                     }, onFilterChanged));
 
-                    EditText etMaxW = createFilterInput(activity, density, theme, "Max Width (px)");
+                    EditText etMaxW = createFilterInput(activity, density, theme, MorpheStrings.t("Max Width (px)"));
                     if (currentCriteria.maxWidth > 0) etMaxW.setText(String.valueOf(currentCriteria.maxWidth));
                     etMaxW.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.maxWidth = Integer.parseInt(s); } catch (Exception e) { currentCriteria.maxWidth = 0; }
@@ -3353,14 +3355,14 @@ public class NativeToolkitDialog {
                     }, onFilterChanged));
                     addHorizontalOrStackedInputs(activity, content, density, etMinW, etMaxW);
 
-                    EditText etMinH = createFilterInput(activity, density, theme, "Min Height (px)");
+                    EditText etMinH = createFilterInput(activity, density, theme, MorpheStrings.t("Min Height (px)"));
                     if (currentCriteria.minHeight > 0) etMinH.setText(String.valueOf(currentCriteria.minHeight));
                     etMinH.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.minHeight = Integer.parseInt(s); } catch (Exception e) { currentCriteria.minHeight = 0; }
                         updateBadge.run();
                     }, onFilterChanged));
 
-                    EditText etMaxH = createFilterInput(activity, density, theme, "Max Height (px)");
+                    EditText etMaxH = createFilterInput(activity, density, theme, MorpheStrings.t("Max Height (px)"));
                     if (currentCriteria.maxHeight > 0) etMaxH.setText(String.valueOf(currentCriteria.maxHeight));
                     etMaxH.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.maxHeight = Integer.parseInt(s); } catch (Exception e) { currentCriteria.maxHeight = 0; }
@@ -3371,17 +3373,17 @@ public class NativeToolkitDialog {
 
         // 11. Duration
         cards.put("duration", addFilterCard(activity, container, density, theme, expandedSet, "Duration",
-                "Video length in seconds",
-                () -> (currentCriteria.minDuration > 0 || currentCriteria.maxDuration > 0) ? "Duration set" : null,
+                MorpheStrings.t("Video length in seconds"),
+                () -> (currentCriteria.minDuration > 0 || currentCriteria.maxDuration > 0) ? MorpheStrings.t("Duration set") : null,
                 (content, updateBadge) -> {
-                    EditText etMinD = createFilterInput(activity, density, theme, "Min Duration (s)");
+                    EditText etMinD = createFilterInput(activity, density, theme, MorpheStrings.t("Min Duration (s)"));
                     if (currentCriteria.minDuration > 0) etMinD.setText(String.valueOf(currentCriteria.minDuration));
                     etMinD.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.minDuration = Float.parseFloat(s); } catch (Exception e) { currentCriteria.minDuration = 0; }
                         updateBadge.run();
                     }, onFilterChanged));
 
-                    EditText etMaxD = createFilterInput(activity, density, theme, "Max Duration (s)");
+                    EditText etMaxD = createFilterInput(activity, density, theme, MorpheStrings.t("Max Duration (s)"));
                     if (currentCriteria.maxDuration > 0) etMaxD.setText(String.valueOf(currentCriteria.maxDuration));
                     etMaxD.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.maxDuration = Float.parseFloat(s); } catch (Exception e) { currentCriteria.maxDuration = 0; }
@@ -3391,13 +3393,13 @@ public class NativeToolkitDialog {
                 }));
 
         // 12. Quality
-        cards.put("quality", addFilterCard(activity, container, density, theme, expandedSet, "Quality",
-                "Storage saver vs original quality",
-                () -> "original".equals(currentCriteria.quality) ? "Original" :
-                        "storage-saver".equals(currentCriteria.quality) ? "Storage Saver" : null,
+        cards.put("quality", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Quality"),
+                MorpheStrings.t("Storage saver vs original quality"),
+                () -> "original".equals(currentCriteria.quality) ? MorpheStrings.t("Original") :
+                        "storage-saver".equals(currentCriteria.quality) ? MorpheStrings.t("Storage Saver") : null,
                 (content, updateBadge) -> {
                     int sel = "original".equals(currentCriteria.quality) ? 1 : "storage-saver".equals(currentCriteria.quality) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Original", "Storage Saver"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Original"), MorpheStrings.t("Storage Saver")},
                             sel, theme, idx -> {
                                 currentCriteria.quality = idx == 1 ? "original" : idx == 2 ? "storage-saver" : null;
                                 updateBadge.run();
@@ -3408,13 +3410,13 @@ public class NativeToolkitDialog {
 
         // 13. Type
         cards.put("type", addFilterCard(activity, container, density, theme, expandedSet, "Type",
-                "Image, video, or live photo",
-                () -> "image".equals(currentCriteria.mediaType) ? "Images" :
-                        "video".equals(currentCriteria.mediaType) ? "Videos" :
-                                "live".equals(currentCriteria.mediaType) ? "Live Photos" : null,
+                MorpheStrings.t("Image, video, or live photo"),
+                () -> "image".equals(currentCriteria.mediaType) ? MorpheStrings.t("Images") :
+                        "video".equals(currentCriteria.mediaType) ? MorpheStrings.t("Videos") :
+                                "live".equals(currentCriteria.mediaType) ? MorpheStrings.t("Live Photos") : null,
                 (content, updateBadge) -> {
                     int sel = "image".equals(currentCriteria.mediaType) ? 1 : "video".equals(currentCriteria.mediaType) ? 2 : "live".equals(currentCriteria.mediaType) ? 3 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Images", "Videos", "Live Photos"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Images"), MorpheStrings.t("Videos"), MorpheStrings.t("Live Photos")},
                             sel, theme, idx -> {
                                 currentCriteria.mediaType = idx == 1 ? "image" : idx == 2 ? "video" : idx == 3 ? "live" : null;
                                 Logger.printInfo(() -> "Type filter changed: idx=" + idx + ", mediaType=" + currentCriteria.mediaType);
@@ -3425,13 +3427,13 @@ public class NativeToolkitDialog {
                 }));
 
         // 14. Upload Status
-        cards.put("uploadStatus", addFilterCard(activity, container, density, theme, expandedSet, "Upload Status",
-                "Full vs partial backup",
-                () -> "full".equals(currentCriteria.uploadStatus) ? "Full" :
-                        "partial".equals(currentCriteria.uploadStatus) ? "Partial" : null,
+        cards.put("uploadStatus", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Upload Status"),
+                MorpheStrings.t("Full vs partial backup"),
+                () -> "full".equals(currentCriteria.uploadStatus) ? MorpheStrings.t("Full") :
+                        "partial".equals(currentCriteria.uploadStatus) ? MorpheStrings.t("Partial") : null,
                 (content, updateBadge) -> {
                     int sel = "full".equals(currentCriteria.uploadStatus) ? 1 : "partial".equals(currentCriteria.uploadStatus) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Full", "Partial"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Full"), MorpheStrings.t("Partial")},
                             sel, theme, idx -> {
                                 currentCriteria.uploadStatus = idx == 1 ? "full" : idx == 2 ? "partial" : null;
                                 updateBadge.run();
@@ -3441,13 +3443,13 @@ public class NativeToolkitDialog {
                 }));
 
         // 15. Archived
-        cards.put("archive", addFilterCard(activity, container, density, theme, expandedSet, "Archived",
-                "Archive status",
-                () -> Boolean.TRUE.equals(currentCriteria.archived) ? "Archived" :
+        cards.put("archive", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Archived"),
+                MorpheStrings.t("Archive status"),
+                () -> Boolean.TRUE.equals(currentCriteria.archived) ? MorpheStrings.t("Archived") :
                         Boolean.FALSE.equals(currentCriteria.archived) ? "Unarchived" : null,
                 (content, updateBadge) -> {
                     int sel = Boolean.TRUE.equals(currentCriteria.archived) ? 1 : Boolean.FALSE.equals(currentCriteria.archived) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Yes", "No"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Yes"), MorpheStrings.t("No")},
                             sel, theme, idx -> {
                                 currentCriteria.archived = idx == 1 ? Boolean.TRUE : idx == 2 ? Boolean.FALSE : null;
                                 updateBadge.run();
@@ -3457,13 +3459,13 @@ public class NativeToolkitDialog {
                 }));
 
         // 16. Ownership
-        cards.put("owned", addFilterCard(activity, container, density, theme, expandedSet, "Ownership",
-                "Owned vs not owned",
-                () -> Boolean.TRUE.equals(currentCriteria.owned) ? "Owned" :
-                        Boolean.FALSE.equals(currentCriteria.owned) ? "Not Owned" : null,
+        cards.put("owned", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Ownership"),
+                MorpheStrings.t("Owned vs not owned"),
+                () -> Boolean.TRUE.equals(currentCriteria.owned) ? MorpheStrings.t("Owned") :
+                        Boolean.FALSE.equals(currentCriteria.owned) ? MorpheStrings.t("Not Owned") : null,
                 (content, updateBadge) -> {
                     int sel = Boolean.TRUE.equals(currentCriteria.owned) ? 1 : Boolean.FALSE.equals(currentCriteria.owned) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Owned", "Not Owned"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Owned"), MorpheStrings.t("Not Owned")},
                             sel, theme, idx -> {
                                 currentCriteria.owned = idx == 1 ? Boolean.TRUE : idx == 2 ? Boolean.FALSE : null;
                                 updateBadge.run();
@@ -3473,14 +3475,14 @@ public class NativeToolkitDialog {
                 }));
 
         // 17. Location & Bounding Box
-        cards.put("location", addFilterCard(activity, container, density, theme, expandedSet, "Location",
-                "GPS coordinates & geographic area",
-                () -> Boolean.TRUE.equals(currentCriteria.hasLocation) ? "Has Location" :
-                        Boolean.FALSE.equals(currentCriteria.hasLocation) ? "No Location" :
-                                (currentCriteria.boundSouth != null || currentCriteria.boundNorth != null) ? "Geo Bounded" : null,
+        cards.put("location", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Location"),
+                MorpheStrings.t("GPS coordinates & geographic area"),
+                () -> Boolean.TRUE.equals(currentCriteria.hasLocation) ? MorpheStrings.t("Has Location") :
+                        Boolean.FALSE.equals(currentCriteria.hasLocation) ? MorpheStrings.t("No Location") :
+                                (currentCriteria.boundSouth != null || currentCriteria.boundNorth != null) ? MorpheStrings.t("Geo Bounded") : null,
                 (content, updateBadge) -> {
                     int sel = Boolean.TRUE.equals(currentCriteria.hasLocation) ? 1 : Boolean.FALSE.equals(currentCriteria.hasLocation) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Has Location", "No Location"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Has Location"), MorpheStrings.t("No Location")},
                             sel, theme, idx -> {
                                 currentCriteria.hasLocation = idx == 1 ? Boolean.TRUE : idx == 2 ? Boolean.FALSE : null;
                                 updateBadge.run();
@@ -3488,14 +3490,14 @@ public class NativeToolkitDialog {
                             });
                     content.addView(rg);
 
-                    EditText etS = createFilterInput(activity, density, theme, "South Latitude (-90 to 90)");
+                    EditText etS = createFilterInput(activity, density, theme, MorpheStrings.t("South Latitude (-90 to 90)"));
                     etS.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.boundSouth = Double.parseDouble(s); } catch (Exception e) { currentCriteria.boundSouth = null; }
                         updateBadge.run();
                     }, onFilterChanged));
                     content.addView(etS);
 
-                    EditText etN = createFilterInput(activity, density, theme, "North Latitude (-90 to 90)");
+                    EditText etN = createFilterInput(activity, density, theme, MorpheStrings.t("North Latitude (-90 to 90)"));
                     etN.addTextChangedListener(new DebounceWatcher(s -> {
                         try { currentCriteria.boundNorth = Double.parseDouble(s); } catch (Exception e) { currentCriteria.boundNorth = null; }
                         updateBadge.run();
@@ -3504,13 +3506,13 @@ public class NativeToolkitDialog {
                 }));
 
         // 18. Favorite
-        cards.put("favorite", addFilterCard(activity, container, density, theme, expandedSet, "Favorite",
-                "Favorite / starred status",
-                () -> Boolean.TRUE.equals(currentCriteria.favorite) ? "Favorited" :
-                        Boolean.FALSE.equals(currentCriteria.favorite) ? "Not Favorited" : null,
+        cards.put("favorite", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Favorite"),
+                MorpheStrings.t("Favorite / starred status"),
+                () -> Boolean.TRUE.equals(currentCriteria.favorite) ? MorpheStrings.t("Favorited") :
+                        Boolean.FALSE.equals(currentCriteria.favorite) ? MorpheStrings.t("Not Favorited") : null,
                 (content, updateBadge) -> {
                     int sel = Boolean.TRUE.equals(currentCriteria.favorite) ? 1 : Boolean.FALSE.equals(currentCriteria.favorite) ? 2 : 0;
-                    RadioGroup rg = createRadioGroup(activity, new String[]{"Any", "Yes", "No"},
+                    RadioGroup rg = createRadioGroup(activity, new String[]{MorpheStrings.t("Any"), MorpheStrings.t("Yes"), MorpheStrings.t("No")},
                             sel, theme, idx -> {
                                 currentCriteria.favorite = idx == 1 ? Boolean.TRUE : idx == 2 ? Boolean.FALSE : null;
                                 updateBadge.run();
@@ -3520,12 +3522,12 @@ public class NativeToolkitDialog {
                 }));
 
         // 19. Exclude Shared Links
-        cards.put("excludeShared", addFilterCard(activity, container, density, theme, expandedSet, "Exclude Shared",
-                "Omit shared links",
-                () -> currentCriteria.excludeShared ? "Active" : null,
+        cards.put("excludeShared", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Exclude Shared"),
+                MorpheStrings.t("Omit shared links"),
+                () -> currentCriteria.excludeShared ? MorpheStrings.t("Active") : null,
                 (content, updateBadge) -> {
                     CheckBox cbShared = new CheckBox(activity);
-                    cbShared.setText("Exclude Shared Links");
+                    cbShared.setText(MorpheStrings.t("Exclude Shared Links"));
                     cbShared.setTextColor(theme.textPrimary);
                     cbShared.setChecked(currentCriteria.excludeShared);
                     cbShared.setOnCheckedChangeListener((b, c) -> {
@@ -3537,12 +3539,12 @@ public class NativeToolkitDialog {
                 }));
 
         // 20. Exclude Favorites
-        cards.put("excludeFavorites", addFilterCard(activity, container, density, theme, expandedSet, "Exclude Favorites",
-                "Omit favorited items",
-                () -> currentCriteria.excludeFavorites ? "Active" : null,
+        cards.put("excludeFavorites", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Exclude Favorites"),
+                MorpheStrings.t("Omit favorited items"),
+                () -> currentCriteria.excludeFavorites ? MorpheStrings.t("Active") : null,
                 (content, updateBadge) -> {
                     CheckBox cbFav = new CheckBox(activity);
-                    cbFav.setText("Exclude Favorites");
+                    cbFav.setText(MorpheStrings.t("Exclude Favorites"));
                     cbFav.setTextColor(theme.textPrimary);
                     cbFav.setChecked(currentCriteria.excludeFavorites);
                     cbFav.setOnCheckedChangeListener((b, c) -> {
@@ -3554,12 +3556,12 @@ public class NativeToolkitDialog {
                 }));
 
         // 21. Sort by Size
-        cards.put("sortBySize", addFilterCard(activity, container, density, theme, expandedSet, "Sorting",
-                "Result sort order",
-                () -> currentCriteria.sortBySize ? "Sort by size" : null,
+        cards.put("sortBySize", addFilterCard(activity, container, density, theme, expandedSet, MorpheStrings.t("Sorting"),
+                MorpheStrings.t("Result sort order"),
+                () -> currentCriteria.sortBySize ? MorpheStrings.t("Sort by size") : null,
                 (content, updateBadge) -> {
                     CheckBox cbSort = new CheckBox(activity);
-                    cbSort.setText("Sort by size");
+                    cbSort.setText(MorpheStrings.t("Sort by size"));
                     cbSort.setTextColor(theme.textPrimary);
                     cbSort.setChecked(currentCriteria.sortBySize);
                     cbSort.setOnCheckedChangeListener((b, c) -> {
@@ -3610,12 +3612,12 @@ public class NativeToolkitDialog {
         if (items.isEmpty()) {
             if ("toTrash".equals(actionId) && currentCriteria.source == StorageScanner.SourceType.ALBUMS && !currentCriteria.albumsInclude.isEmpty()) {
                 String param = TextUtils.join(",", currentCriteria.albumsInclude);
-                showActionConfirmDialog(activity, "Delete " + currentCriteria.albumsInclude.size() + " empty album(s)?", () -> {
+                showActionConfirmDialog(activity, MorpheStrings.f("Delete %d empty album(s)?", currentCriteria.albumsInclude.size()), () -> {
                     executeDbActionAsync(activity, actionId, items, param, refreshRunner);
                 }, density, theme);
                 return;
             }
-            Toast.makeText(activity, "No matching items to perform " + actionLabel, Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("No matching items to perform ") + actionLabel, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -3626,14 +3628,14 @@ public class NativeToolkitDialog {
                 if (!failedItems.isEmpty()) {
                     showM3DualActionDialog(
                             activity, density, theme,
-                            "Retry Previous Failures?",
-                            "Found " + failedItems.size() + " item(s) that failed in a previous export.\n\nWould you like to retry those failed items now, or export the " + items.size() + " selected items?",
-                            "Retry Failed (" + failedItems.size() + ")",
+                            MorpheStrings.t("Retry Previous Failures?"),
+                            MorpheStrings.f("Found %d item(s) that failed in a previous export.\n\nWould you like to retry those failed items now, or export the %d selected items?", failedItems.size(), items.size()),
+                            MorpheStrings.f("Retry Failed (%d)", failedItems.size()),
                             () -> {
                                 latestFailures.delete();
                                 exportItemsToDcim(activity, failedItems, density, theme);
                             },
-                            "Export Selected (" + items.size() + ")",
+                            MorpheStrings.f("Export Selected (%d)", items.size()),
                             () -> exportItemsToDcim(activity, items, density, theme)
                     );
                     return;
@@ -3645,16 +3647,16 @@ public class NativeToolkitDialog {
         } else if ("exportMetadata".equals(actionId)) {
             showM3DualActionDialog(
                     activity, density, theme,
-                    "Export Metadata (CSV)",
-                    "Choose the CSV export format for " + items.size() + " selected item(s).\n\n• Basic CSV includes filename, dates, dimensions, and size.\n• Full CSV adds locations, descriptions, and private URLs.",
-                    "Basic CSV",
+                    MorpheStrings.t("Export Metadata (CSV)"),
+                    MorpheStrings.f("Choose the CSV export format for %d selected item(s).\n\n• Basic CSV includes filename, dates, dimensions, and size.\n• Full CSV adds locations, descriptions, and private URLs.", items.size()),
+                    MorpheStrings.t("Basic CSV"),
                     () -> exportCsvFile(activity, items, false),
-                    "Full CSV",
+                    MorpheStrings.t("Full CSV"),
                     () -> PhenotypeFlagManager.createM3MessageDialog(
                             activity,
-                            "Save Full Metadata CSV?",
-                            "Full CSV contains personal metadata and private media links. Save it to Downloads?",
-                            "Save",
+                            MorpheStrings.t("Save Full Metadata CSV?"),
+                            MorpheStrings.t("Full CSV contains personal metadata and private media links. Save it to Downloads?"),
+                            MorpheStrings.t("Save"),
                             () -> exportCsvFile(activity, items, true),
                             false
                     ).show()
@@ -3666,18 +3668,18 @@ public class NativeToolkitDialog {
         } else if ("removeFromAlbum".equals(actionId)) {
             String param = (currentCriteria.source == StorageScanner.SourceType.ALBUMS && !currentCriteria.albumsInclude.isEmpty())
                     ? TextUtils.join(",", currentCriteria.albumsInclude) : null;
-            showActionConfirmDialog(activity, "Remove " + items.size() + " item(s) from album?", () -> {
+            showActionConfirmDialog(activity, MorpheStrings.f("Remove %d item(s) from album?", items.size()), () -> {
                 executeDbActionAsync(activity, actionId, items, param, refreshRunner);
             }, density, theme);
         } else if ("lock".equals(actionId)) {
             int count = items.size();
-            String title = (count == 1) ? "Move to Locked Folder?" : ("Move " + count + " items to Locked Folder?");
+            String title = (count == 1) ? MorpheStrings.t("Move to Locked Folder?") : MorpheStrings.f("Move %d items to Locked Folder?", count);
             int accountId = (currentAccount != null) ? currentAccount.accountId : -1;
             boolean backupEnabled = StorageScanner.isLockedFolderBackupEnabled(activity, accountId);
             String msg = backupEnabled
-                    ? "These photos & videos will be hidden and won’t show up as you scroll through Google Photos or in other apps."
-                    : "These photos & videos will be hidden and won’t show up as you scroll through Google Photos or in other apps, and won’t be backed up.";
-            showActionConfirmDialog(activity, title, msg, "Move", () -> {
+                    ? MorpheStrings.t("These photos & videos will be hidden and won’t show up as you scroll through Google Photos or in other apps.")
+                    : MorpheStrings.t("These photos & videos will be hidden and won’t show up as you scroll through Google Photos or in other apps, and won’t be backed up.");
+            showActionConfirmDialog(activity, title, msg, MorpheStrings.t("Move"), () -> {
                 StorageScanner.AccountInfo capturedAccount = currentAccount;
                 List<StorageScanner.MediaItem> capturedItems = new ArrayList<>(items);
                 THREAD_POOL.execute(() -> {
@@ -3695,7 +3697,7 @@ public class NativeToolkitDialog {
             }, density, theme);
         } else if ("unLock".equals(actionId)) {
             int count = items.size();
-            String title = (count == 1) ? "Move out of Locked Folder?" : ("Move " + count + " items out of Locked Folder?");
+            String title = (count == 1) ? MorpheStrings.t("Move out of Locked Folder?") : MorpheStrings.f("Move %d items out of Locked Folder?", count);
             int accountId = (currentAccount != null) ? currentAccount.accountId : -1;
             boolean lockerBackupEnabled = StorageScanner.isLockedFolderBackupEnabled(activity, accountId);
             int localCount = 0;
@@ -3707,21 +3709,21 @@ public class NativeToolkitDialog {
             }
             StringBuilder msgBuilder = new StringBuilder();
             if (localCount == 0) {
-                msgBuilder.append("These photos & videos will be moved out of Locked Folder and will appear in your Google Photos library.");
+                msgBuilder.append(MorpheStrings.t("These photos & videos will be moved out of Locked Folder and will appear in your Google Photos library."));
             } else {
-                msgBuilder.append("These photos & videos will no longer be hidden and can now show up as you scroll through Google Photos or in other apps.");
-                msgBuilder.append("\n\n⚠️ Storage Notice:\n");
+                msgBuilder.append(MorpheStrings.t("These photos & videos will no longer be hidden and can now show up as you scroll through Google Photos or in other apps."));
+                msgBuilder.append("\n\n").append(MorpheStrings.t("⚠️ Storage Notice:\n"));
                 if (localCount == count) {
-                    msgBuilder.append("These items are stored locally only without cloud backup. Moving them out will place them into local device storage (under device folders, e.g. DCIM/Pictures) and will not appear in your cloud photos timeline until backed up.");
+                    msgBuilder.append(MorpheStrings.t("These items are stored locally only without cloud backup. Moving them out will place them into local device storage (under device folders, e.g. DCIM/Pictures) and will not appear in your cloud photos timeline until backed up."));
                 } else {
-                    msgBuilder.append(localCount).append(" of these items are stored locally only without cloud backup. Moving them out will place them into local device storage (under device folders, e.g. DCIM/Pictures) and will not appear in your cloud photos timeline until backed up.");
+                    msgBuilder.append(MorpheStrings.f("%d of these items are stored locally only without cloud backup. Moving them out will place them into local device storage (under device folders, e.g. DCIM/Pictures) and will not appear in your cloud photos timeline until backed up.", localCount));
                 }
             }
-            showActionConfirmDialog(activity, title, msgBuilder.toString(), "Move out", () -> {
+            showActionConfirmDialog(activity, title, msgBuilder.toString(), MorpheStrings.t("Move out"), () -> {
                 executeDbActionAsync(activity, actionId, items, null, refreshRunner);
             }, density, theme);
         } else if ("setDateFromFilename".equals(actionId)) {
-            showActionConfirmDialog(activity, "Update date from filename for " + items.size() + " item(s)?", () -> {
+            showActionConfirmDialog(activity, MorpheStrings.f("Update date from filename for %d item(s)?", items.size()), () -> {
                 executeDbActionAsync(activity, actionId, items, null, refreshRunner);
             }, density, theme);
         } else if ("toTrash".equals(actionId)) {
@@ -3729,11 +3731,11 @@ public class NativeToolkitDialog {
             String confirmMsg;
             if (currentCriteria.source == StorageScanner.SourceType.ALBUMS && !currentCriteria.albumsInclude.isEmpty()) {
                 param = TextUtils.join(",", currentCriteria.albumsInclude);
-                confirmMsg = "Move " + items.size() + " items to Trash and delete " + currentCriteria.albumsInclude.size() + " album(s)?";
+                confirmMsg = MorpheStrings.f("Move %d items to Trash and delete %d album(s)?", items.size(), currentCriteria.albumsInclude.size());
             } else if (currentCriteria.source == StorageScanner.SourceType.SHARED) {
-                confirmMsg = "Move " + items.size() + " items to Trash?\n\nNote: Items only inside shared conversations or un-saved shared albums cannot be trashed here — leave the conversation or use Remove from Album instead.";
+                confirmMsg = MorpheStrings.f("Move %d items to Trash?\n\nNote: Items only inside shared conversations or un-saved shared albums cannot be trashed here — leave the conversation or use Remove from Album instead.", items.size());
             } else {
-                confirmMsg = "Move " + items.size() + " items to Trash?";
+                confirmMsg = MorpheStrings.f("Move %d items to Trash?", items.size());
             }
             final String targetAlbumKeys = param;
             showActionConfirmDialog(activity, confirmMsg, () -> {
@@ -3762,31 +3764,31 @@ public class NativeToolkitDialog {
 
         String[][][] categoryDefs = new String[][][]{
                 {
-                        {"__HEADER__", "Export & Space Recovery", String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
-                        {"safeOffload", "Safe Offload (Free Cloud Space)", String.valueOf(MaterialVectorDrawable.TYPE_CLOUD)},
-                        {"exportDcim", "Export to DCIM", String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
-                        {"stampFolder", "Stamp Folder", String.valueOf(MaterialVectorDrawable.TYPE_TAG)},
-                        {"offloadFolder", "Offload Folder", String.valueOf(MaterialVectorDrawable.TYPE_STORAGE)},
-                        {"localClean", "Safe Local Clean", String.valueOf(MaterialVectorDrawable.TYPE_SHIELD)},
-                        {"exportMetadata", "Export Metadata (CSV)", String.valueOf(MaterialVectorDrawable.TYPE_EXPORT)}
+                        {"__HEADER__", MorpheStrings.t("Export & Space Recovery"), String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
+                        {"safeOffload", MorpheStrings.t("Safe Offload (Free Cloud Space)"), String.valueOf(MaterialVectorDrawable.TYPE_CLOUD)},
+                        {"exportDcim", MorpheStrings.t("Export to DCIM"), String.valueOf(MaterialVectorDrawable.TYPE_DOWNLOAD)},
+                        {"stampFolder", MorpheStrings.t("Stamp Folder"), String.valueOf(MaterialVectorDrawable.TYPE_TAG)},
+                        {"offloadFolder", MorpheStrings.t("Offload Folder"), String.valueOf(MaterialVectorDrawable.TYPE_STORAGE)},
+                        {"localClean", MorpheStrings.t("Safe Local Clean"), String.valueOf(MaterialVectorDrawable.TYPE_SHIELD)},
+                        {"exportMetadata", MorpheStrings.t("Export Metadata (CSV)"), String.valueOf(MaterialVectorDrawable.TYPE_EXPORT)}
                 },
                 {
-                        {"__HEADER__", "Organize & Curate", String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
-                        {"toNewAlbum", "New Album", String.valueOf(MaterialVectorDrawable.TYPE_ADD)},
-                        {"toExistingAlbum", "Add to Album", String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
-                        {"removeFromAlbum", "Remove from Album", String.valueOf(MaterialVectorDrawable.TYPE_COLLAPSE)},
-                        {"setDateFromFilename", "Date from Name", String.valueOf(MaterialVectorDrawable.TYPE_CALENDAR)},
-                        {"toFavorite", "Favorite", String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
-                        {"unFavorite", "Un-Favorite", String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
-                        {"toArchive", "Archive", String.valueOf(MaterialVectorDrawable.TYPE_ARCHIVE)},
-                        {"unArchive", "Un-Archive", String.valueOf(MaterialVectorDrawable.TYPE_EXPAND)}
+                        {"__HEADER__", MorpheStrings.t("Organize & Curate"), String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
+                        {"toNewAlbum", MorpheStrings.t("New Album"), String.valueOf(MaterialVectorDrawable.TYPE_ADD)},
+                        {"toExistingAlbum", MorpheStrings.t("Add to Album"), String.valueOf(MaterialVectorDrawable.TYPE_FOLDER)},
+                        {"removeFromAlbum", MorpheStrings.t("Remove from Album"), String.valueOf(MaterialVectorDrawable.TYPE_COLLAPSE)},
+                        {"setDateFromFilename", MorpheStrings.t("Date from Name"), String.valueOf(MaterialVectorDrawable.TYPE_CALENDAR)},
+                        {"toFavorite", MorpheStrings.t("Favorite"), String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
+                        {"unFavorite", MorpheStrings.t("Un-Favorite"), String.valueOf(MaterialVectorDrawable.TYPE_STAR)},
+                        {"toArchive", MorpheStrings.t("Archive"), String.valueOf(MaterialVectorDrawable.TYPE_ARCHIVE)},
+                        {"unArchive", MorpheStrings.t("Un-Archive"), String.valueOf(MaterialVectorDrawable.TYPE_EXPAND)}
                 },
                 {
-                        {"__HEADER__", "Privacy & Trash", String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
-                        {"lock", "Move to Locker", String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
-                        {"unLock", "Unlock", String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
-                        {"toTrash", "Trash", String.valueOf(MaterialVectorDrawable.TYPE_DELETE)},
-                        {"restoreTrash", "Restore", String.valueOf(MaterialVectorDrawable.TYPE_REFRESH)}
+                        {"__HEADER__", MorpheStrings.t("Privacy & Trash"), String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
+                        {"lock", MorpheStrings.t("Move to Locker"), String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
+                        {"unLock", MorpheStrings.t("Unlock"), String.valueOf(MaterialVectorDrawable.TYPE_LOCK)},
+                        {"toTrash", MorpheStrings.t("Trash"), String.valueOf(MaterialVectorDrawable.TYPE_DELETE)},
+                        {"restoreTrash", MorpheStrings.t("Restore"), String.valueOf(MaterialVectorDrawable.TYPE_REFRESH)}
                 }
         };
 
@@ -3859,7 +3861,7 @@ public class NativeToolkitDialog {
                 btn.setOnClickListener(v -> {
                     if (btn.getAlpha() < 0.6f) {
                         String disabledHint = getActionDisabledHint(actionId, currentCriteria);
-                        Toast.makeText(activity, disabledHint != null ? disabledHint : "Action not applicable for current source", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, disabledHint != null ? disabledHint : MorpheStrings.t("Action not applicable for current source"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     performActionClick(activity, actionId, actionLabel, itemsProvider, refreshRunner, density, theme);
@@ -3886,29 +3888,29 @@ public class NativeToolkitDialog {
 
     private static String getActionDisabledHint(String actionId, StorageScanner.FilterCriteria crit) {
         if ("toTrash".equals(actionId)) {
-            return "Items are already in Trash";
+            return MorpheStrings.t("Items are already in Trash");
         }
-        if ("restoreTrash".equals(actionId)) return "Source must be Trash to restore items";
+        if ("restoreTrash".equals(actionId)) return MorpheStrings.t("Source must be Trash to restore items");
         if ("toArchive".equals(actionId)) {
-            if (crit.source == StorageScanner.SourceType.LOCKED) return "Cannot archive items in Locked Folder";
-            return "Items are already archived";
+            if (crit.source == StorageScanner.SourceType.LOCKED) return MorpheStrings.t("Cannot archive items in Locked Folder");
+            return MorpheStrings.t("Items are already archived");
         }
-        if ("unArchive".equals(actionId)) return "Items are not archived";
+        if ("unArchive".equals(actionId)) return MorpheStrings.t("Items are not archived");
         if ("toFavorite".equals(actionId)) {
-            if (crit.source == StorageScanner.SourceType.LOCKED) return "Cannot favorite items in Locked Folder";
-            return "Items are already favorited";
+            if (crit.source == StorageScanner.SourceType.LOCKED) return MorpheStrings.t("Cannot favorite items in Locked Folder");
+            return MorpheStrings.t("Items are already favorited");
         }
-        if ("unFavorite".equals(actionId)) return "Items are not favorited";
-        if ("removeFromAlbum".equals(actionId)) return "Source must be Albums with an active album selected";
+        if ("unFavorite".equals(actionId)) return MorpheStrings.t("Items are not favorited");
+        if ("removeFromAlbum".equals(actionId)) return MorpheStrings.t("Source must be Albums with an active album selected");
         if ("lock".equals(actionId)) {
-            if (crit.source == StorageScanner.SourceType.LOCKED) return "Items are already in Locked Folder";
-            if (crit.source == StorageScanner.SourceType.TRASH) return "Cannot move Trash items to Locked Folder";
+            if (crit.source == StorageScanner.SourceType.LOCKED) return MorpheStrings.t("Items are already in Locked Folder");
+            if (crit.source == StorageScanner.SourceType.TRASH) return MorpheStrings.t("Cannot move Trash items to Locked Folder");
             return null;
         }
-        if ("unLock".equals(actionId)) return "Source must be Locked Folder to unlock items";
-        if ("setDateFromFilename".equals(actionId)) return "Cannot update date for items in Trash";
+        if ("unLock".equals(actionId)) return MorpheStrings.t("Source must be Locked Folder to unlock items");
+        if ("setDateFromFilename".equals(actionId)) return MorpheStrings.t("Cannot update date for items in Trash");
         if ("toNewAlbum".equals(actionId) || "toExistingAlbum".equals(actionId)) {
-            if (crit.source == StorageScanner.SourceType.TRASH) return "Cannot add Trash items to albums";
+            if (crit.source == StorageScanner.SourceType.TRASH) return MorpheStrings.t("Cannot add Trash items to albums");
         }
         return null;
     }
@@ -3962,13 +3964,13 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (14 * density));
 
         TextView tv = new TextView(activity);
-        tv.setText("Add " + items.size() + " items to New Album");
+        tv.setText(MorpheStrings.f("Add %d items to New Album", items.size()));
         tv.setTextSize(15f);
         tv.setTextColor(theme.textPrimary);
         tv.setTypeface(null, Typeface.BOLD);
         box.addView(tv);
 
-        EditText et = createFilterInput(activity, density, theme, "Album title...");
+        EditText et = createFilterInput(activity, density, theme, MorpheStrings.t("Album title..."));
         LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         etLp.topMargin = (int) (12 * density);
         etLp.bottomMargin = (int) (12 * density);
@@ -3980,7 +3982,7 @@ public class NativeToolkitDialog {
         btnRow.setGravity(Gravity.END);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(13f);
         btnCancel.setTextColor(theme.primary);
         btnCancel.setPadding((int) (14 * density), (int) (8 * density), (int) (14 * density), (int) (8 * density));
@@ -3989,7 +3991,7 @@ public class NativeToolkitDialog {
         btnRow.addView(btnCancel);
 
         TextView btnCreate = new TextView(activity);
-        btnCreate.setText("Create & Add");
+        btnCreate.setText(MorpheStrings.t("Create & Add"));
         btnCreate.setTextSize(13f);
         btnCreate.setTypeface(null, Typeface.BOLD);
         btnCreate.setTextColor(theme.onPrimary);
@@ -4001,7 +4003,7 @@ public class NativeToolkitDialog {
         btnCreate.setOnClickListener(v -> {
             String title = et.getText() != null ? et.getText().toString().trim() : "";
             if (title.isEmpty()) {
-                Toast.makeText(activity, "Please enter an album title", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Please enter an album title"), Toast.LENGTH_SHORT).show();
                 return;
             }
             d.dismiss();
@@ -4032,14 +4034,14 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (12 * density));
 
         TextView tv = new TextView(activity);
-        tv.setText("Select Album (" + items.size() + " items)");
+        tv.setText(MorpheStrings.f("Select Album (%d items)", items.size()));
         tv.setTextSize(15f);
         tv.setTextColor(theme.textPrimary);
         tv.setTypeface(null, Typeface.BOLD);
         tv.setPadding(0, 0, 0, (int) (8 * density));
         box.addView(tv);
 
-        EditText etSearch = createFilterInput(activity, density, theme, "Search album...");
+        EditText etSearch = createFilterInput(activity, density, theme, MorpheStrings.t("Search album..."));
         box.addView(etSearch);
 
         ScrollView sv = new ScrollView(activity);
@@ -4086,7 +4088,7 @@ public class NativeToolkitDialog {
                     }
                     if (shown == 0) {
                         TextView tvEmpty = new TextView(activity);
-                        tvEmpty.setText("No albums found.");
+                        tvEmpty.setText(MorpheStrings.t("No albums found."));
                         tvEmpty.setTextSize(12.5f);
                         tvEmpty.setTextColor(theme.textSecondary);
                         tvEmpty.setGravity(Gravity.CENTER);
@@ -4109,7 +4111,7 @@ public class NativeToolkitDialog {
         btnRow.setGravity(Gravity.END);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(13f);
         btnCancel.setTextColor(theme.primary);
         btnCancel.setPadding((int) (14 * density), (int) (8 * density), (int) (14 * density), (int) (8 * density));
@@ -4135,27 +4137,27 @@ public class NativeToolkitDialog {
         final StorageScanner.AccountInfo capturedAccount = currentAccount;
 
         final String actionTitle;
-        if ("toTrash".equals(actionId)) actionTitle = "Moving to Trash";
-        else if ("restoreTrash".equals(actionId)) actionTitle = "Restoring from Trash";
-        else if ("lock".equals(actionId)) actionTitle = "Moving to Locked Folder";
-        else if ("unLock".equals(actionId)) actionTitle = "Moving out of Locked Folder";
-        else if ("setDateFromFilename".equals(actionId)) actionTitle = "Updating Dates from Filename";
-        else if ("toArchive".equals(actionId)) actionTitle = "Archiving Media";
-        else if ("unArchive".equals(actionId)) actionTitle = "Un-Archiving Media";
-        else if ("toFavorite".equals(actionId)) actionTitle = "Adding to Favorites";
-        else if ("unFavorite".equals(actionId)) actionTitle = "Removing from Favorites";
-        else if ("toNewAlbum".equals(actionId) || "toExistingAlbum".equals(actionId)) actionTitle = "Adding to Album";
-        else if ("safeOffload".equals(actionId)) actionTitle = "Safe Offload";
-        else actionTitle = "Processing Media";
+        if ("toTrash".equals(actionId)) actionTitle = MorpheStrings.t("Moving to Trash");
+        else if ("restoreTrash".equals(actionId)) actionTitle = MorpheStrings.t("Restoring from Trash");
+        else if ("lock".equals(actionId)) actionTitle = MorpheStrings.t("Moving to Locked Folder");
+        else if ("unLock".equals(actionId)) actionTitle = MorpheStrings.t("Moving out of Locked Folder");
+        else if ("setDateFromFilename".equals(actionId)) actionTitle = MorpheStrings.t("Updating Dates from Filename");
+        else if ("toArchive".equals(actionId)) actionTitle = MorpheStrings.t("Archiving Media");
+        else if ("unArchive".equals(actionId)) actionTitle = MorpheStrings.t("Un-Archiving Media");
+        else if ("toFavorite".equals(actionId)) actionTitle = MorpheStrings.t("Adding to Favorites");
+        else if ("unFavorite".equals(actionId)) actionTitle = MorpheStrings.t("Removing from Favorites");
+        else if ("toNewAlbum".equals(actionId) || "toExistingAlbum".equals(actionId)) actionTitle = MorpheStrings.t("Adding to Album");
+        else if ("safeOffload".equals(actionId)) actionTitle = MorpheStrings.t("Safe Offload");
+        else actionTitle = MorpheStrings.t("Processing Media");
 
         MAIN_HANDLER.post(() -> {
             if (sProgressBar != null) sProgressBar.setVisibility(View.VISIBLE);
             if (sTvProgressInfo != null) {
-                sTvProgressInfo.setText("Processing " + itemCount + " items...");
+                sTvProgressInfo.setText(MorpheStrings.f("Processing %d items...", itemCount));
                 sTvProgressInfo.setVisibility(View.VISIBLE);
             }
             if (isBulk && activity != null && !activity.isFinishing()) {
-                Toast.makeText(activity, actionTitle + " for " + itemCount + " items running in background.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("%s for %d items running in background.", actionTitle, itemCount), Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -4174,7 +4176,7 @@ public class NativeToolkitDialog {
                     if (!res.success && res.message != null && res.message.length() > 80
                             && activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
                         PhenotypeFlagManager.createM3MessageDialog(
-                                activity, "Action Failed", res.message, "OK", () -> {}, false
+                                activity, MorpheStrings.t("Action Failed"), res.message, MorpheStrings.t("OK"), () -> {}, false
                         ).show();
                     } else if (activity != null && !activity.isFinishing()) {
                         Toast.makeText(activity, res.message, res.success ? Toast.LENGTH_SHORT : Toast.LENGTH_LONG).show();
@@ -4215,11 +4217,11 @@ public class NativeToolkitDialog {
                     StorageScanner.exportToCsv(items, full, bw);
                 }
                 MAIN_HANDLER.post(() -> {
-                    Toast.makeText(activity, "Saved CSV with " + items.size() + " items to Download/" + name, Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, MorpheStrings.f("Saved CSV with %d items to Download/%s", items.size(), name), Toast.LENGTH_LONG).show();
                 });
             } catch (Throwable t) {
                 MAIN_HANDLER.post(() -> {
-                    Toast.makeText(activity, "Export failed: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Export failed: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                 });
             }
         });
@@ -4261,14 +4263,14 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (14 * density));
 
         TextView tv = new TextView(activity);
-        tv.setText("Sort Results By");
+        tv.setText(MorpheStrings.t("Sort Results By"));
         tv.setTextSize(15f);
         tv.setTextColor(theme.textPrimary);
         tv.setTypeface(null, Typeface.BOLD);
         box.addView(tv);
 
         TextView sub = new TextView(activity);
-        sub.setText("Choose sorting criteria for matched items:");
+        sub.setText(MorpheStrings.t("Choose sorting criteria for matched items:"));
         sub.setTextSize(11.5f);
         sub.setTextColor(theme.textSecondary);
         sub.setPadding(0, (int) (4 * density), 0, (int) (10 * density));
@@ -4448,14 +4450,14 @@ public class NativeToolkitDialog {
         pRoot.setBackground(createRoundedDrawable(theme.surface, 20 * density));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText(initialSnap.deleteFromCloudAfter ? "Safe Offload" : "Exporting to DCIM");
+        tvTitle.setText(initialSnap.deleteFromCloudAfter ? MorpheStrings.t("Safe Offload") : MorpheStrings.t("Exporting to DCIM"));
         tvTitle.setTextSize(16f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         pRoot.addView(tvTitle);
 
         TextView tvStatus = new TextView(activity);
-        tvStatus.setText("Preparing...");
+        tvStatus.setText(MorpheStrings.t("Preparing..."));
         tvStatus.setTextSize(12f);
         tvStatus.setTextColor(theme.textSecondary);
         tvStatus.setPadding(0, (int) (6 * density), 0, (int) (6 * density));
@@ -4477,7 +4479,7 @@ public class NativeToolkitDialog {
         pRoot.addView(pBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (6 * density)));
 
         TextView tvBgHint = new TextView(activity);
-        tvBgHint.setText("Runs safely in the background via Android Foreground Service. Large files resume cleanly if interrupted.");
+        tvBgHint.setText(MorpheStrings.t("Runs safely in the background via Android Foreground Service. Large files resume cleanly if interrupted."));
         tvBgHint.setTextSize(11f);
         tvBgHint.setTextColor(theme.textSecondary);
         tvBgHint.setPadding(0, (int) (8 * density), 0, (int) (12 * density));
@@ -4488,7 +4490,7 @@ public class NativeToolkitDialog {
         btnRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
 
         TextView btnQueue = new TextView(activity);
-        btnQueue.setText("View Queue");
+        btnQueue.setText(MorpheStrings.t("View Queue"));
         btnQueue.setTextSize(12f);
         btnQueue.setTypeface(null, Typeface.BOLD);
         btnQueue.setTextColor(theme.onPrimaryContainer);
@@ -4506,7 +4508,7 @@ public class NativeToolkitDialog {
         btnRow.addView(s1, new LinearLayout.LayoutParams((int) (8 * density), 0));
 
         TextView btnBackground = new TextView(activity);
-        btnBackground.setText("Background");
+        btnBackground.setText(MorpheStrings.t("Background"));
         btnBackground.setTextSize(12f);
         btnBackground.setTypeface(null, Typeface.BOLD);
         btnBackground.setTextColor(theme.primary);
@@ -4516,7 +4518,7 @@ public class NativeToolkitDialog {
         btnBackground.setFocusable(true);
         btnBackground.setOnClickListener(v -> {
             try { progressDialog.dismiss(); } catch (Throwable ignored) {}
-            Toast.makeText(activity, "Export continuing in background. Check notifications.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Export continuing in background. Check notifications."), Toast.LENGTH_SHORT).show();
         });
         btnRow.addView(btnBackground);
 
@@ -4524,7 +4526,7 @@ public class NativeToolkitDialog {
         btnRow.addView(s2, new LinearLayout.LayoutParams((int) (8 * density), 0));
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(12f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.textSecondary);
@@ -4532,7 +4534,7 @@ public class NativeToolkitDialog {
         btnCancel.setClickable(true);
         btnCancel.setFocusable(true);
         btnCancel.setOnClickListener(v -> {
-            btnCancel.setText("Cancelling...");
+            btnCancel.setText(MorpheStrings.t("Cancelling..."));
             ExportForegroundService.cancelExport(activity);
         });
         btnRow.addView(btnCancel);
@@ -4573,8 +4575,8 @@ public class NativeToolkitDialog {
                             && snap.state == ExportSessionLedger.SessionState.COMPLETED) {
                         if (snap.failedCount == 0) {
                             String msg = snap.deleteFromCloudAfter
-                                    ? "Safe Offload complete: Exported " + snap.doneCount + " item(s) & freed " + snap.trashedCount + " in cloud."
-                                    : "Exported " + snap.doneCount + " item(s) to Pictures/GooglePhotos_Export";
+                                    ? MorpheStrings.f("Safe Offload complete: Exported %d item(s) & freed %d in cloud.", snap.doneCount, snap.trashedCount)
+                                    : MorpheStrings.f("Exported %d item(s) to Pictures/GooglePhotos_Export", snap.doneCount);
                             Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
                         } else {
                             ExportQueueDialog.show(activity, density, theme);
@@ -4601,7 +4603,7 @@ public class NativeToolkitDialog {
             try {
                 if (progressDialog.isShowing()) {
                     progressDialog.dismiss();
-                    Toast.makeText(activity, "Export continuing in background. Check notifications.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Export continuing in background. Check notifications."), Toast.LENGTH_SHORT).show();
                 }
             } catch (Throwable ignored) {}
         }, 1500L);
@@ -4614,8 +4616,8 @@ public class NativeToolkitDialog {
 
         public ExportFailure(StorageScanner.MediaItem item, String filename, String reason) {
             this.item = item;
-            this.filename = filename != null ? filename : (item != null && item.filename != null ? item.filename : "Unknown");
-            this.reason = reason != null ? reason : "Unknown error";
+            this.filename = filename != null ? filename : (item != null && item.filename != null ? item.filename : MorpheStrings.t("Unknown"));
+            this.reason = reason != null ? reason : MorpheStrings.t("Unknown error");
         }
     }
 
@@ -4634,15 +4636,15 @@ public class NativeToolkitDialog {
 
         // 1. Header (Title + Subtitle)
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Export Results");
+        tvTitle.setText(MorpheStrings.t("Export Results"));
         tvTitle.setTextSize(17f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         root.addView(tvTitle);
 
         TextView tvSummary = new TextView(activity);
-        tvSummary.setText("✅ " + successCount + " exported  •  ❌ " + failures.size() + " failed"
-                + (unchangedCount > 0 ? "\n" + unchangedCount + " file(s) exported unchanged. Backing them up will re-link to the quota-using original." : ""));
+        tvSummary.setText(MorpheStrings.f("✅ %d exported  •  ❌ %d failed", successCount, failures.size())
+                + (unchangedCount > 0 ? MorpheStrings.f("\n%d file(s) exported unchanged. Backing them up will re-link to the quota-using original.", unchangedCount) : ""));
         tvSummary.setTextSize(12.5f);
         tvSummary.setTextColor(theme.textSecondary);
         tvSummary.setPadding(0, (int) (4 * density), 0, (int) (12 * density));
@@ -4674,7 +4676,7 @@ public class NativeToolkitDialog {
             itemRow.addView(tvName);
 
             TextView tvReason = new TextView(activity);
-            tvReason.setText("Error: " + f.reason);
+            tvReason.setText(MorpheStrings.t("Error: ") + f.reason);
             tvReason.setTextSize(11.5f);
             tvReason.setTextColor(0xFFE57373); // Light red for error description
             tvReason.setPadding(0, (int) (3 * density), 0, 0);
@@ -4695,7 +4697,7 @@ public class NativeToolkitDialog {
 
         // Copy log button
         TextView btnCopy = new TextView(activity);
-        btnCopy.setText("Copy Log");
+        btnCopy.setText(MorpheStrings.t("Copy Log"));
         btnCopy.setTextSize(12f);
         btnCopy.setTypeface(null, Typeface.BOLD);
         btnCopy.setTextColor(theme.primary);
@@ -4705,20 +4707,20 @@ public class NativeToolkitDialog {
         btnCopy.setFocusable(true);
         btnCopy.setOnClickListener(v -> {
             StringBuilder sb = new StringBuilder();
-            sb.append("=== Morphe Toolkit DCIM Export Failure Report ===\n");
-            sb.append("Total Exported: ").append(successCount).append("\n");
-            sb.append("Total Failed: ").append(failures.size()).append("\n\n");
+            sb.append(MorpheStrings.t("=== Morphe Toolkit DCIM Export Failure Report ===\n"));
+            sb.append(MorpheStrings.t("Total Exported: ")).append(successCount).append("\n");
+            sb.append(MorpheStrings.t("Total Failed: ")).append(failures.size()).append("\n\n");
             for (ExportFailure ef : failures) {
                 sb.append("• ").append(ef.filename).append("\n");
-                sb.append("  Reason: ").append(ef.reason).append("\n");
+                sb.append(MorpheStrings.t("  Reason: ")).append(ef.reason).append("\n");
                 if (ef.item != null && ef.item.remoteUrl != null) {
                     sb.append("  URL: ").append(ef.item.remoteUrl).append("\n");
                 }
             }
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Toolkit Export Errors", DiagnosticRedactor.sanitize(sb.toString())));
-                Toast.makeText(activity, "Error report copied to clipboard", Toast.LENGTH_SHORT).show();
+                cm.setPrimaryClip(ClipData.newPlainText(MorpheStrings.t("Toolkit Export Errors"), DiagnosticRedactor.sanitize(sb.toString())));
+                Toast.makeText(activity, MorpheStrings.t("Error report copied to clipboard"), Toast.LENGTH_SHORT).show();
             }
         });
         footer.addView(btnCopy);
@@ -4729,7 +4731,7 @@ public class NativeToolkitDialog {
 
         // Close button
         TextView btnClose = new TextView(activity);
-        btnClose.setText("Close");
+        btnClose.setText(MorpheStrings.t("Close"));
         btnClose.setTextSize(12f);
         btnClose.setTextColor(theme.textSecondary);
         btnClose.setPadding((int) (10 * density), (int) (8 * density), (int) (10 * density), (int) (8 * density));
@@ -4740,7 +4742,7 @@ public class NativeToolkitDialog {
 
         // Retry button
         TextView btnRetry = new TextView(activity);
-        btnRetry.setText("Retry Failed (" + failures.size() + ")");
+        btnRetry.setText(MorpheStrings.f("Retry Failed (%d)", failures.size()));
         btnRetry.setVisibility(failures.isEmpty() ? View.GONE : View.VISIBLE);
         btnRetry.setTextSize(12f);
         btnRetry.setTypeface(null, Typeface.BOLD);
@@ -4787,20 +4789,16 @@ public class NativeToolkitDialog {
             if (it.quotaBytes > 0) quotaCount++;
         }
         String sizeStr = StorageScanner.formatBytes(totalBytes);
-        String msg = "Safe Offload guarantees zero data loss:\n\n"
-                + "1. Original photos/videos will be exported to Pictures/GooglePhotos_Export.\n"
-                + "2. Download integrity is verified byte-by-byte.\n"
-                + "3. Dedup links are broken so future backups won't consume storage.\n"
-                + "4. Only successfully verified items are moved to Google Cloud Trash to free your storage quota.\n\n"
-                + "Items: " + items.size() + " (" + sizeStr + ")\n"
-                + (quotaCount > 0 ? "Quota-consuming items: " + quotaCount + "\n\n" : "\n")
-                + "Would you like to start Safe Offload?";
+        String msg = MorpheStrings.t("Safe Offload guarantees zero data loss:\n\n1. Original photos/videos will be exported to Pictures/GooglePhotos_Export.\n2. Download integrity is verified byte-by-byte.\n3. Dedup links are broken so future backups won't consume storage.\n4. Only successfully verified items are moved to Google Cloud Trash to free your storage quota.\n\n")
+                + MorpheStrings.f("Items: %d (%s)\n", items.size(), sizeStr)
+                + (quotaCount > 0 ? MorpheStrings.f("Quota-consuming items: %d\n\n", quotaCount) : "\n")
+                + MorpheStrings.t("Would you like to start Safe Offload?");
 
         PhenotypeFlagManager.createM3MessageDialog(
                 activity,
-                "Safe Offload to Device",
+                MorpheStrings.t("Safe Offload to Device"),
                 msg,
-                "Start Safe Offload",
+                MorpheStrings.t("Start Safe Offload"),
                 () -> exportItemsToDcim(activity, items, density, theme, true),
                 false
         ).show();
@@ -4842,14 +4840,14 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (14 * density));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Stamp Folder");
+        tvTitle.setText(MorpheStrings.t("Stamp Folder"));
         tvTitle.setTextSize(16f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         box.addView(tvTitle);
 
         TextView tvDesc = new TextView(activity);
-        tvDesc.setText("Inserts a lossless metadata marker into supported JPEG, PNG, GIF, WebP, and ISO-BMFF (MP4/MOV/HEIC) files in place so Photos assigns new dedup keys without re-encoding.");
+        tvDesc.setText(MorpheStrings.t("Inserts a lossless metadata marker into supported JPEG, PNG, GIF, WebP, and ISO-BMFF (MP4/MOV/HEIC) files in place so Photos assigns new dedup keys without re-encoding."));
         tvDesc.setTextSize(12.5f);
         tvDesc.setTextColor(theme.textSecondary);
         tvDesc.setPadding(0, (int) (6 * density), 0, (int) (12 * density));
@@ -4857,7 +4855,7 @@ public class NativeToolkitDialog {
 
         EditText etFolder = new EditText(activity);
         etFolder.setText(defaultExportDirectory().getAbsolutePath());
-        etFolder.setHint("Folder path");
+        etFolder.setHint(MorpheStrings.t("Folder path"));
         etFolder.setTextColor(theme.textPrimary);
         etFolder.setHintTextColor(theme.textTertiary);
         etFolder.setTextSize(13f);
@@ -4875,7 +4873,7 @@ public class NativeToolkitDialog {
 
         EditText etTag = new EditText(activity);
         etTag.setText(randomStampValue());
-        etTag.setHint("Comment / stamp value");
+        etTag.setHint(MorpheStrings.t("Comment / stamp value"));
         etTag.setTextColor(theme.textPrimary);
         etTag.setHintTextColor(theme.textTertiary);
         etTag.setTextSize(13f);
@@ -4885,7 +4883,7 @@ public class NativeToolkitDialog {
         etTag.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         tagRow.addView(etTag);
 
-        TextView btnRand = createFolderDialogBtn(activity, "Randomize", theme.textPrimary, theme.card, density);
+        TextView btnRand = createFolderDialogBtn(activity, MorpheStrings.t("Randomize"), theme.textPrimary, theme.card, density);
         LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         brLp.leftMargin = (int) (8 * density);
         btnRand.setLayoutParams(brLp);
@@ -4900,10 +4898,10 @@ public class NativeToolkitDialog {
         rowLp.topMargin = (int) (14 * density);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createFolderDialogBtn(activity, "Cancel", theme.primary, theme.surfaceContainer, density);
+        TextView btnCancel = createFolderDialogBtn(activity, MorpheStrings.t("Cancel"), theme.primary, theme.surfaceContainer, density);
         btnCancel.setOnClickListener(v -> d.dismiss());
 
-        TextView btnApply = createFolderDialogBtn(activity, "Stamp Files", theme.onPrimary, theme.primary, density);
+        TextView btnApply = createFolderDialogBtn(activity, MorpheStrings.t("Stamp Files"), theme.onPrimary, theme.primary, density);
         LinearLayout.LayoutParams applyLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         applyLp.leftMargin = (int) (8 * density);
         btnApply.setLayoutParams(applyLp);
@@ -4911,16 +4909,16 @@ public class NativeToolkitDialog {
             String path = etFolder.getText().toString().trim();
             String tag = etTag.getText().toString().trim();
             if (path.isEmpty() || tag.isEmpty()) {
-                Toast.makeText(activity, "Enter a folder path and stamp value", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Enter a folder path and stamp value"), Toast.LENGTH_SHORT).show();
                 return;
             }
             d.dismiss();
             Runnable runStamp = () -> {
-                Toast.makeText(activity, "Stamping folder...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Stamping folder..."), Toast.LENGTH_SHORT).show();
                 THREAD_POOL.execute(() -> {
                     File dir = new File(path);
                     if (!dir.isDirectory()) {
-                        MAIN_HANDLER.post(() -> Toast.makeText(activity, "Folder not found: " + path, Toast.LENGTH_LONG).show());
+                        MAIN_HANDLER.post(() -> Toast.makeText(activity, MorpheStrings.t("Folder not found: ") + path, Toast.LENGTH_LONG).show());
                         return;
                     }
                     File[] files = dir.listFiles();
@@ -4947,7 +4945,7 @@ public class NativeToolkitDialog {
                     final int totalStamped = stamped;
                     MAIN_HANDLER.post(() -> Toast.makeText(
                             activity,
-                            "Stamped " + totalStamped + " file(s) in " + dir.getName(),
+                            MorpheStrings.f("Stamped %d file(s) in %s", totalStamped, dir.getName()),
                             Toast.LENGTH_LONG).show());
                 });
             };
@@ -4974,7 +4972,7 @@ public class NativeToolkitDialog {
     private static void showOffloadFolderDialog(Activity activity, float density, Theme theme) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         if (currentAccount == null) {
-            Toast.makeText(activity, "No active Google Photos account", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("No active Google Photos account"), Toast.LENGTH_SHORT).show();
             return;
         }
         Dialog d = new Dialog(activity);
@@ -4987,14 +4985,14 @@ public class NativeToolkitDialog {
         box.setPadding(p, p, p, (int) (14 * density));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Offload Existing Folder");
+        tvTitle.setText(MorpheStrings.t("Offload Existing Folder"));
         tvTitle.setTextSize(16f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         box.addView(tvTitle);
 
         TextView tvDesc = new TextView(activity);
-        tvDesc.setText("Matches already-exported files in a folder against quota-consuming cloud originals, stamps them in place, schedules manual re-upload, and trashes originals once verified.");
+        tvDesc.setText(MorpheStrings.t("Matches already-exported files in a folder against quota-consuming cloud originals, stamps them in place, schedules manual re-upload, and trashes originals once verified."));
         tvDesc.setTextSize(12.5f);
         tvDesc.setTextColor(theme.textSecondary);
         tvDesc.setPadding(0, (int) (6 * density), 0, (int) (12 * density));
@@ -5002,7 +5000,7 @@ public class NativeToolkitDialog {
 
         EditText etFolder = new EditText(activity);
         etFolder.setText(defaultExportDirectory().getAbsolutePath());
-        etFolder.setHint("Folder path");
+        etFolder.setHint(MorpheStrings.t("Folder path"));
         etFolder.setTextColor(theme.textPrimary);
         etFolder.setHintTextColor(theme.textTertiary);
         etFolder.setTextSize(13f);
@@ -5018,10 +5016,10 @@ public class NativeToolkitDialog {
         rowLp.topMargin = (int) (14 * density);
         btnRow.setLayoutParams(rowLp);
 
-        TextView btnCancel = createFolderDialogBtn(activity, "Cancel", theme.primary, theme.surfaceContainer, density);
+        TextView btnCancel = createFolderDialogBtn(activity, MorpheStrings.t("Cancel"), theme.primary, theme.surfaceContainer, density);
         btnCancel.setOnClickListener(v -> d.dismiss());
 
-        TextView btnScan = createFolderDialogBtn(activity, "Match & Offload", theme.onPrimary, theme.primary, density);
+        TextView btnScan = createFolderDialogBtn(activity, MorpheStrings.t("Match & Offload"), theme.onPrimary, theme.primary, density);
         LinearLayout.LayoutParams scanLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         scanLp.leftMargin = (int) (8 * density);
         btnScan.setLayoutParams(scanLp);
@@ -5031,26 +5029,25 @@ public class NativeToolkitDialog {
             d.dismiss();
             final StorageScanner.AccountInfo acc = currentAccount;
             Runnable runOffload = () -> {
-                Toast.makeText(activity, "Scanning folder for quota matches...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Scanning folder for quota matches..."), Toast.LENGTH_SHORT).show();
                 THREAD_POOL.execute(() -> {
                     File dir = new File(path);
                     if (!dir.isDirectory()) {
-                        MAIN_HANDLER.post(() -> Toast.makeText(activity, "Folder not found: " + path, Toast.LENGTH_LONG).show());
+                        MAIN_HANDLER.post(() -> Toast.makeText(activity, MorpheStrings.t("Folder not found: ") + path, Toast.LENGTH_LONG).show());
                         return;
                     }
                     Map<StorageScanner.MediaItem, String> matched =
                             StorageScanner.prepareOffloadFolderCandidates(activity, acc, dir, randomStampValue());
                     MAIN_HANDLER.post(() -> {
                         if (matched.isEmpty()) {
-                            Toast.makeText(activity, "No matching quota-consuming cloud items found in " + dir.getName(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(activity, MorpheStrings.t("No matching quota-consuming cloud items found in ") + dir.getName(), Toast.LENGTH_LONG).show();
                             return;
                         }
                         PhenotypeFlagManager.createM3MessageDialog(
                                 activity,
-                                "Start Offload Folder?",
-                                "Matched & stamped " + matched.size() + " file(s) against quota-consuming cloud originals.\n\n"
-                                        + "Morphe will schedule their re-upload and trash each original only after its quota-free copy is verified in Google Photos.",
-                                "Start Offload (" + matched.size() + ")",
+                                MorpheStrings.t("Start Offload Folder?"),
+                                MorpheStrings.f("Matched & stamped %d file(s) against quota-consuming cloud originals.\n\nMorphe will schedule their re-upload and trash each original only after its quota-free copy is verified in Google Photos.", matched.size()),
+                                MorpheStrings.f("Start Offload (%d)", matched.size()),
                                 () -> {
                                     MediaExportEngine.getInstance(activity).prepareOffloadFolderSession(acc, matched);
                                     ExportForegroundService.startExport(activity);
@@ -5124,7 +5121,7 @@ public class NativeToolkitDialog {
                                                    Runnable onApplied) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         if (items == null || items.isEmpty()) {
-            Toast.makeText(activity, "No scanned items to slice into a batch.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("No scanned items to slice into a batch."), Toast.LENGTH_SHORT).show();
             return;
         }
         long freeBytes = getFreeDeviceBytes();
@@ -5132,18 +5129,18 @@ public class NativeToolkitDialog {
                 freeBytes, ToolkitBatchPlanner.DEFAULT_RESERVE_BYTES, 0L);
 
         String[] labels = new String[]{
-                "Auto-Fit Free Space (<= " + StorageScanner.formatBytes(autoBudget) + ")",
-                "Up to 5 GB Batch",
-                "Up to 10 GB Batch",
-                "Up to 20 GB Batch",
-                "Up to 30 GB Batch"
+                MorpheStrings.f("Auto-Fit Free Space (<= %s)", StorageScanner.formatBytes(autoBudget)),
+                MorpheStrings.t("Up to 5 GB Batch"),
+                MorpheStrings.t("Up to 10 GB Batch"),
+                MorpheStrings.t("Up to 20 GB Batch"),
+                MorpheStrings.t("Up to 30 GB Batch")
         };
         String[] sublabels = new String[]{
-                "Automatically packs items leaving 5 GB device reserve",
-                "Quick 5 GB download batch",
-                "Medium 10 GB download batch",
-                "Large 20 GB download batch",
-                "Extra-large 30 GB download batch"
+                MorpheStrings.t("Automatically packs items leaving 5 GB device reserve"),
+                MorpheStrings.t("Quick 5 GB download batch"),
+                MorpheStrings.t("Medium 10 GB download batch"),
+                MorpheStrings.t("Large 20 GB download batch"),
+                MorpheStrings.t("Extra-large 30 GB download batch")
         };
         long[] caps = new long[]{
                 0L,
@@ -5158,13 +5155,13 @@ public class NativeToolkitDialog {
         pickerLayout.setPadding((int) (20 * density), (int) (4 * density), (int) (20 * density), (int) (16 * density));
 
         TextView tvFreeInfo = new TextView(activity);
-        tvFreeInfo.setText("Free device storage: " + StorageScanner.formatBytes(freeBytes) + " • Reserves 5 GB safely");
+        tvFreeInfo.setText(MorpheStrings.f("Free device storage: %s • Reserves 5 GB safely", StorageScanner.formatBytes(freeBytes)));
         tvFreeInfo.setTextSize(13f);
         tvFreeInfo.setTextColor(theme.textSecondary);
         tvFreeInfo.setPadding(0, 0, 0, (int) (12 * density));
         pickerLayout.addView(tvFreeInfo);
 
-        final Dialog pickerDialog = PhenotypeFlagManager.createM3Dialog(activity, "Smart Batch Slicer", pickerLayout);
+        final Dialog pickerDialog = PhenotypeFlagManager.createM3Dialog(activity, MorpheStrings.t("Smart Batch Slicer"), pickerLayout);
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
             LinearLayout opt = new LinearLayout(activity);
@@ -5207,7 +5204,7 @@ public class NativeToolkitDialog {
                 if (onApplied != null) onApplied.run();
                 if (sel.selectedIndices.isEmpty()) {
                     Toast.makeText(activity,
-                            "No items fit within " + StorageScanner.formatBytes(budget)
+                            MorpheStrings.f("No items fit within %s", StorageScanner.formatBytes(budget))
                                     + (sel.skippedTooLarge > 0 ? " (" + sel.skippedTooLarge + " too large)" : ""),
                             Toast.LENGTH_LONG).show();
                     return;
@@ -5227,7 +5224,7 @@ public class NativeToolkitDialog {
                 readyLayout.setPadding((int) (20 * density), (int) (4 * density), (int) (20 * density), (int) (16 * density));
 
                 TextView tvSummary = new TextView(activity);
-                tvSummary.setText(summary + "\n\nChoose how to run this batch:");
+                tvSummary.setText(summary + "\n\n" + MorpheStrings.t("Choose how to run this batch:"));
                 tvSummary.setTextSize(13.5f);
                 tvSummary.setTextColor(theme.textSecondary);
                 tvSummary.setLineSpacing(2 * density, 1.2f);
@@ -5235,10 +5232,10 @@ public class NativeToolkitDialog {
                 readyLayout.addView(tvSummary);
 
                 final Dialog readyDialog = PhenotypeFlagManager.createM3Dialog(
-                        activity, "Batch Ready (" + StorageScanner.formatBytes(sel.totalBytes) + ")", readyLayout);
+                        activity, MorpheStrings.f("Batch Ready (%s)", StorageScanner.formatBytes(sel.totalBytes)), readyLayout);
 
                 TextView btnOffload = new TextView(activity);
-                btnOffload.setText("Start Safe Offload (Recommended)");
+                btnOffload.setText(MorpheStrings.t("Start Safe Offload (Recommended)"));
                 btnOffload.setTextSize(14f);
                 btnOffload.setTypeface(null, Typeface.BOLD);
                 btnOffload.setTextColor(theme.onPrimary);
@@ -5258,7 +5255,7 @@ public class NativeToolkitDialog {
                 readyLayout.addView(btnOffload);
 
                 TextView btnDcim = new TextView(activity);
-                btnDcim.setText("Export to DCIM Only");
+                btnDcim.setText(MorpheStrings.t("Export to DCIM Only"));
                 btnDcim.setTextSize(14f);
                 btnDcim.setTypeface(null, Typeface.BOLD);
                 btnDcim.setTextColor(theme.textPrimary);
@@ -5278,7 +5275,7 @@ public class NativeToolkitDialog {
                 readyLayout.addView(btnDcim);
 
                 TextView btnSelOnly = new TextView(activity);
-                btnSelOnly.setText("Keep Selection Highlighted");
+                btnSelOnly.setText(MorpheStrings.t("Keep Selection Highlighted"));
                 btnSelOnly.setTextSize(13.5f);
                 btnSelOnly.setTypeface(null, Typeface.BOLD);
                 btnSelOnly.setTextColor(theme.textSecondary);
@@ -5299,20 +5296,20 @@ public class NativeToolkitDialog {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         StorageScanner.AccountInfo account = currentAccount != null ? currentAccount : StorageScanner.getActiveAccount(activity);
         if (account == null) {
-            Toast.makeText(activity, "No active Google Photos account found.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("No active Google Photos account found."), Toast.LENGTH_SHORT).show();
             return;
         }
-        Toast.makeText(activity, "Verifying Pictures/GooglePhotos_Export backups...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, MorpheStrings.t("Verifying Pictures/GooglePhotos_Export backups..."), Toast.LENGTH_SHORT).show();
         THREAD_POOL.execute(() -> {
             StorageScanner.LocalCleanScanResult res = StorageScanner.scanExportFolderForSafeClean(activity, account, false);
             MAIN_HANDLER.post(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (res.errorMessage != null && !res.errorMessage.isEmpty()) {
-                    Toast.makeText(activity, "Safe Local Clean error: " + res.errorMessage, Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, MorpheStrings.t("Safe Local Clean error: ") + res.errorMessage, Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (res.safeFiles.isEmpty() && res.blockedFiles.isEmpty()) {
-                    Toast.makeText(activity, "Pictures/GooglePhotos_Export is already clean.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Pictures/GooglePhotos_Export is already clean."), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 int notBackedUp = 0;
@@ -5327,32 +5324,30 @@ public class NativeToolkitDialog {
                 }
 
                 StringBuilder msg = new StringBuilder();
-                msg.append("Scans Pictures/GooglePhotos_Export against cloud backup state:\n\n");
-                msg.append("• Safe to clean (Verified 0-quota cloud copy): ")
-                        .append(res.safeFiles.size()).append(" file(s) (")
-                        .append(StorageScanner.formatBytes(res.safeBytes)).append(")\n");
-                msg.append("• Kept safe (Blocked): ").append(res.blockedFiles.size()).append(" file(s)");
+                msg.append(MorpheStrings.t("Scans Pictures/GooglePhotos_Export against cloud backup state:\n\n"));
+                msg.append(MorpheStrings.t("• Safe to clean (Verified 0-quota cloud copy): "))
+                        .append(MorpheStrings.f("%d file(s) (%s)\n", res.safeFiles.size(), StorageScanner.formatBytes(res.safeBytes)));
+                msg.append(MorpheStrings.t("• Kept safe (Blocked): ")).append(MorpheStrings.f("%d file(s)", res.blockedFiles.size()));
                 if (!res.blockedFiles.isEmpty()) {
                     msg.append(" (");
                     List<String> parts = new ArrayList<>();
-                    if (notBackedUp > 0) parts.add(notBackedUp + " un-uploaded");
-                    if (pendingUp > 0) parts.add(pendingUp + " uploading");
-                    if (stillQuota > 0) parts.add(stillQuota + " still quota");
-                    if (inTrash > 0) parts.add(inTrash + " copied original in trash");
+                    if (notBackedUp > 0) parts.add(MorpheStrings.f("%d un-uploaded", notBackedUp));
+                    if (pendingUp > 0) parts.add(MorpheStrings.f("%d uploading", pendingUp));
+                    if (stillQuota > 0) parts.add(MorpheStrings.f("%d still quota", stillQuota));
+                    if (inTrash > 0) parts.add(MorpheStrings.f("%d copied original in trash", inTrash));
                     msg.append(TextUtils.join(", ", parts)).append(")");
                 }
                 msg.append("\n");
                 if (res.cloudTrashCount > 0) {
-                    msg.append("\nReminder: ").append(res.cloudTrashCount)
-                            .append(" item(s) remain in Google Cloud Trash — empty Cloud Trash to reclaim cloud storage.\n");
+                    msg.append(MorpheStrings.t("\nReminder: ")).append(MorpheStrings.f("%d item(s) remain in Google Cloud Trash — empty Cloud Trash to reclaim cloud storage.\n", res.cloudTrashCount));
                 }
 
                 if (!res.safeFiles.isEmpty()) {
                     PhenotypeFlagManager.createM3MessageDialog(
                             activity,
-                            "Safe Local Clean",
+                            MorpheStrings.t("Safe Local Clean"),
                             msg.toString(),
-                            "Delete " + res.safeFiles.size() + " Safe (" + StorageScanner.formatBytes(res.safeBytes) + ")",
+                            MorpheStrings.f("Delete %d Safe (%s)", res.safeFiles.size(), StorageScanner.formatBytes(res.safeBytes)),
                             () -> THREAD_POOL.execute(() -> {
                                 StorageScanner.ActionResult delRes = StorageScanner.deleteLocalExportFiles(activity, res.safeFiles);
                                 MAIN_HANDLER.post(() -> {
@@ -5367,9 +5362,9 @@ public class NativeToolkitDialog {
                 } else {
                     PhenotypeFlagManager.createM3MessageDialog(
                             activity,
-                            "Safe Local Clean",
+                            MorpheStrings.t("Safe Local Clean"),
                             msg.toString(),
-                            "OK",
+                            MorpheStrings.t("OK"),
                             () -> {},
                             false
                     ).show();
@@ -5412,7 +5407,7 @@ public class NativeToolkitDialog {
                 StorageScanner.MediaItem item = new StorageScanner.MediaItem(
                         obj.optString("dedupKey", ""),
                         obj.optString("mediaKey", ""),
-                        obj.optString("filename", "Unknown"),
+                        obj.optString("filename", MorpheStrings.t("Unknown")),
                         obj.optLong("sizeBytes", 0),
                         0, // quotaBytes
                         obj.optLong("captureTimestamp", 0),
@@ -5445,18 +5440,19 @@ public class NativeToolkitDialog {
             int remaining = snap.pendingCount + snap.activeCount;
             showM3DualActionDialog(
                     activity, density, theme,
-                    snap.state == ExportSessionLedger.SessionState.RUNNING ? "Export Already Running" : "Unfinished Export Found",
-                    "There is an existing export with " + remaining + " item(s) remaining ("
-                            + MediaExportEngine.formatBytes(snap.downloadedBytes) + " / "
-                            + MediaExportEngine.formatBytes(snap.totalEstimatedBytes) + ").",
-                    snap.state == ExportSessionLedger.SessionState.PAUSED ? "Resume & Queue" : "View Queue",
+                    snap.state == ExportSessionLedger.SessionState.RUNNING ? MorpheStrings.t("Export Already Running") : MorpheStrings.t("Unfinished Export Found"),
+                    MorpheStrings.f("There is an existing export with %d item(s) remaining (%s / %s).",
+                            remaining,
+                            MediaExportEngine.formatBytes(snap.downloadedBytes),
+                            MediaExportEngine.formatBytes(snap.totalEstimatedBytes)),
+                    snap.state == ExportSessionLedger.SessionState.PAUSED ? MorpheStrings.t("Resume & Queue") : MorpheStrings.t("View Queue"),
                     () -> {
                         if (snap.state == ExportSessionLedger.SessionState.PAUSED) {
                             ExportForegroundService.resumeExport(activity);
                         }
                         ExportQueueDialog.show(activity, density, theme);
                     },
-                    "Replace with New (" + items.size() + ")",
+                    MorpheStrings.f("Replace with New (%d)", items.size()),
                     () -> preflightNetworkAndStorage(activity, items, density, theme, deleteFromCloudAfter)
             );
             return;
@@ -5479,9 +5475,9 @@ public class NativeToolkitDialog {
         if (hasRemote && !MediaExportEngine.isNetworkConnected(activity)) {
             PhenotypeFlagManager.createM3MessageDialog(
                     activity,
-                    "No Internet Connection",
-                    "No active internet connection detected. You can queue this export now and it will wait for Wi-Fi/internet, or cancel.",
-                    "Queue Anyway",
+                    MorpheStrings.t("No Internet Connection"),
+                    MorpheStrings.t("No active internet connection detected. You can queue this export now and it will wait for Wi-Fi/internet, or cancel."),
+                    MorpheStrings.t("Queue Anyway"),
                     () -> preflightStorageAndBattery(activity, items, density, theme, deleteFromCloudAfter, estBytes),
                     false
             ).show();
@@ -5491,9 +5487,9 @@ public class NativeToolkitDialog {
         if (hasRemote && estBytes >= 500L * 1024L * 1024L && MediaExportEngine.isMeteredConnection(activity)) {
             PhenotypeFlagManager.createM3MessageDialog(
                     activity,
-                    "Large Export on Metered Network",
-                    "Estimated size is " + StorageScanner.formatBytes(estBytes) + " on a metered connection (mobile data). Proceed?",
-                    "Proceed",
+                    MorpheStrings.t("Large Export on Metered Network"),
+                    MorpheStrings.f("Estimated size is %s on a metered connection (mobile data). Proceed?", StorageScanner.formatBytes(estBytes)),
+                    MorpheStrings.t("Proceed"),
                     () -> preflightStorageAndBattery(activity, items, density, theme, deleteFromCloudAfter, estBytes),
                     false
             ).show();
@@ -5515,9 +5511,9 @@ public class NativeToolkitDialog {
                     String availStr = StorageScanner.formatBytes(available);
                     PhenotypeFlagManager.createM3MessageDialog(
                             activity,
-                            "Low Device Storage Warning",
-                            "Exporting requires approx " + reqStr + ", but only " + availStr + " is free on device. Continuing may fail due to insufficient storage space.\n\nDo you want to proceed anyway?",
-                            "Proceed Anyway",
+                            MorpheStrings.t("Low Device Storage Warning"),
+                            MorpheStrings.f("Exporting requires approx %s, but only %s is free on device. Continuing may fail due to insufficient storage space.\n\nDo you want to proceed anyway?", reqStr, availStr),
+                            MorpheStrings.t("Proceed Anyway"),
                             () -> checkBatteryOptimizationAndStart(activity, items, density, theme, deleteFromCloudAfter, totalEstimatedBytes),
                             true
                     ).show();
@@ -5537,9 +5533,9 @@ public class NativeToolkitDialog {
                 if (pm != null && !pm.isIgnoringBatteryOptimizations(activity.getPackageName())) {
                     showM3DualActionDialog(
                             activity, density, theme,
-                            "Unrestricted Background Export",
-                            "For reliable multi-hour exports in the background or with the screen off, Android recommends unrestricted battery usage for Google Photos.",
-                            "Allow Unrestricted",
+                            MorpheStrings.t("Unrestricted Background Export"),
+                            MorpheStrings.t("For reliable multi-hour exports in the background or with the screen off, Android recommends unrestricted battery usage for Google Photos."),
+                            MorpheStrings.t("Allow Unrestricted"),
                             () -> {
                                 try {
                                     Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
@@ -5553,7 +5549,7 @@ public class NativeToolkitDialog {
                                 }
                                 startExportExecution(activity, items, density, theme, deleteFromCloudAfter, totalEstimatedBytes);
                             },
-                            "Start Export",
+                            MorpheStrings.t("Start Export"),
                             () -> startExportExecution(activity, items, density, theme, deleteFromCloudAfter, totalEstimatedBytes)
                     );
                     return;
@@ -5624,7 +5620,7 @@ public class NativeToolkitDialog {
         content.addView(btnSecondary);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(13.5f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.textSecondary);
@@ -5668,7 +5664,7 @@ public class NativeToolkitDialog {
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("📷 Media Inspector");
+        tvTitle.setText("📷 " + MorpheStrings.t("Media Inspector"));
         tvTitle.setTextSize(16f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
@@ -5698,7 +5694,7 @@ public class NativeToolkitDialog {
 
         if (currentItem.duration > 0 || (currentItem.mimeType != null && currentItem.mimeType.contains("video"))) {
             TextView tvVid = new TextView(activity);
-            tvVid.setText("▶ " + (currentItem.duration > 0 ? (int) currentItem.duration + "s" : "Video"));
+            tvVid.setText("▶ " + (currentItem.duration > 0 ? (int) currentItem.duration + "s" : MorpheStrings.t("Video")));
             tvVid.setTextSize(11f);
             tvVid.setTypeface(null, Typeface.BOLD);
             tvVid.setTextColor(Color.WHITE);
@@ -5717,27 +5713,27 @@ public class NativeToolkitDialog {
         metaCard.setPadding((int) (14 * density), (int) (12 * density), (int) (14 * density), (int) (12 * density));
 
         TextView tvFilename = new TextView(activity);
-        tvFilename.setText(currentItem.filename != null ? currentItem.filename : "Unknown");
+        tvFilename.setText(currentItem.filename != null ? currentItem.filename : MorpheStrings.t("Unknown"));
         tvFilename.setTextSize(13.5f);
         tvFilename.setTypeface(null, Typeface.BOLD);
         tvFilename.setTextColor(theme.textPrimary);
         metaCard.addView(tvFilename);
 
         String resStr = (currentItem.width > 0 && currentItem.height > 0)
-                ? (currentItem.width + " × " + currentItem.height) : "Standard resolution";
+                ? (currentItem.width + " × " + currentItem.height) : MorpheStrings.t("Standard resolution");
         String quotaStr = currentItem.quotaBytes > 0
                 ? ("-" + currentItem.getFormattedQuota() + " (Consumes storage)")
                 : "Free (0 B • Storage saver / Pixel perk)";
-        String stateStr = (currentItem.isArchived ? "Archived • " : "")
-                + (currentItem.isFavorite ? "Favorite • " : "")
-                + (currentItem.trashTimestamp > 0 ? "In Trash" : "Active in Library");
+        String stateStr = (currentItem.isArchived ? MorpheStrings.t("Archived • ") : "")
+                + (currentItem.isFavorite ? MorpheStrings.t("Favorite • ") : "")
+                + (currentItem.trashTimestamp > 0 ? MorpheStrings.t("In Trash") : MorpheStrings.t("Active in Library"));
 
         String[][] metaRows = new String[][]{
                 {"📐 Resolution", resStr},
                 {"📦 File Size", currentItem.getFormattedSize()},
                 {"☁️ Quota Impact", quotaStr},
-                {"📅 Date Captured", currentItem.captureTimestamp > 0 ? formatDate(currentItem.captureTimestamp) : "Unknown"},
-                {"🏷️ MIME Type", currentItem.mimeType != null && !currentItem.mimeType.isEmpty() ? currentItem.mimeType : "image/jpeg"},
+                {"📅 " + MorpheStrings.t("Date Captured"), currentItem.captureTimestamp > 0 ? formatDate(currentItem.captureTimestamp) : MorpheStrings.t("Unknown")},
+                {"🏷️ " + MorpheStrings.t("MIME Type"), currentItem.mimeType != null && !currentItem.mimeType.isEmpty() ? currentItem.mimeType : "image/jpeg"},
                 {"📂 Media State", stateStr}
         };
 
@@ -5794,14 +5790,14 @@ public class NativeToolkitDialog {
                 clusterBox.setLayoutParams(cbLp);
 
                 TextView tvClustTitle = new TextView(activity);
-                tvClustTitle.setText("Visual Similarity Cluster #" + currentItem.clusterId + " (" + clusterMembers.size() + " items)");
+                tvClustTitle.setText(MorpheStrings.f("Visual Similarity Cluster #%d (%d items)", currentItem.clusterId, clusterMembers.size()));
                 tvClustTitle.setTextSize(12.5f);
                 tvClustTitle.setTypeface(null, Typeface.BOLD);
                 tvClustTitle.setTextColor(theme.primary);
                 clusterBox.addView(tvClustTitle);
 
                 TextView tvClustDesc = new TextView(activity);
-                tvClustDesc.setText("Tap any candidate to inspect details. Keep the best quality photo and delete the rest.");
+                tvClustDesc.setText(MorpheStrings.t("Tap any candidate to inspect details. Keep the best quality photo and delete the rest."));
                 tvClustDesc.setTextSize(11f);
                 tvClustDesc.setTextColor(theme.textSecondary);
                 tvClustDesc.setPadding(0, (int) (2 * density), 0, (int) (8 * density));
@@ -5842,7 +5838,7 @@ public class NativeToolkitDialog {
                     cCol.addView(tvCandSize);
 
                     TextView tvCandTag = new TextView(activity);
-                    tvCandTag.setText(isCur ? "Viewing" : "Candidate");
+                    tvCandTag.setText(isCur ? MorpheStrings.t("Viewing") : MorpheStrings.t("Candidate"));
                     tvCandTag.setTextSize(9f);
                     tvCandTag.setTextColor(isCur ? theme.primary : theme.textSecondary);
                     cCol.addView(tvCandTag);
@@ -5860,7 +5856,7 @@ public class NativeToolkitDialog {
 
                 // Smart action: Keep this photo
                 TextView btnKeepThis = new TextView(activity);
-                btnKeepThis.setText("🌟 Keep This Photo (Select " + (clusterMembers.size() - 1) + " Others for Deletion)");
+                btnKeepThis.setText(MorpheStrings.f("🌟 Keep This Photo (Select %d Others for Deletion)", (clusterMembers.size() - 1)));
                 btnKeepThis.setTextSize(11.5f);
                 btnKeepThis.setTypeface(null, Typeface.BOLD);
                 btnKeepThis.setTextColor(theme.onPrimary);
@@ -5884,7 +5880,7 @@ public class NativeToolkitDialog {
                         }
                     }
                     if (onSelectionChanged != null) onSelectionChanged.run();
-                    Toast.makeText(activity, "Selected " + count + " duplicates for deletion/archive", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.f("Selected %d duplicates for deletion/archive", count), Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                 });
                 clusterBox.addView(btnKeepThis);
@@ -5910,11 +5906,11 @@ public class NativeToolkitDialog {
         Runnable updateBtnSelectVisual = () -> {
             boolean isSel = selectedKeys.contains(itemKey);
             if (isSel) {
-                btnToggleSelect.setText("✓ Selected (Tap to Deselect)");
+                btnToggleSelect.setText(MorpheStrings.t("✓ Selected (Tap to Deselect)"));
                 btnToggleSelect.setTextColor(theme.onPrimary);
                 btnToggleSelect.setBackground(createActionPillDrawable(theme.primary, 10 * density));
             } else {
-                btnToggleSelect.setText("＋ Select for Batch Action");
+                btnToggleSelect.setText(MorpheStrings.t("＋ Select for Batch Action"));
                 btnToggleSelect.setTextColor(theme.textPrimary);
                 btnToggleSelect.setBackground(createActionPillDrawable(theme.surfaceContainer, 10 * density));
             }
@@ -5935,7 +5931,7 @@ public class NativeToolkitDialog {
         footer.addView(btnToggleSelect);
 
         TextView btnDone = new TextView(activity);
-        btnDone.setText("Close");
+        btnDone.setText(MorpheStrings.t("Close"));
         btnDone.setTextSize(12f);
         btnDone.setTypeface(null, Typeface.BOLD);
         btnDone.setTextColor(theme.primary);
@@ -6020,7 +6016,7 @@ public class NativeToolkitDialog {
             singleRow.setPadding((int) (4 * density), (int) (2 * density), (int) (4 * density), (int) (4 * density));
 
             TextView tvInfo = new TextView(activity);
-            tvInfo.setText("Page " + (currentPageRef[0] + 1) + " of " + totalPages + " • " + (start + 1) + "–" + end + " of " + totalItems);
+            tvInfo.setText(MorpheStrings.f("Page %d of %d • %d–%d of %d", (currentPageRef[0] + 1), totalPages, (start + 1), end, totalItems));
             tvInfo.setTextSize(11f);
             tvInfo.setTextColor(theme.textSecondary);
             tvInfo.setTypeface(null, Typeface.BOLD);
@@ -6030,7 +6026,7 @@ public class NativeToolkitDialog {
             singleRow.addView(spacerLeft, new LinearLayout.LayoutParams(0, 0, 1f));
 
             if (totalPages > 1) {
-                TextView btnFirst = createNavButton(activity, "First", currentPageRef[0] > 0, density, theme);
+                TextView btnFirst = createNavButton(activity, MorpheStrings.t("First"), currentPageRef[0] > 0, density, theme);
                 btnFirst.setOnClickListener(v -> {
                     if (currentPageRef[0] > 0) {
                         currentPageRef[0] = 0;
@@ -6039,7 +6035,7 @@ public class NativeToolkitDialog {
                 });
                 singleRow.addView(btnFirst);
 
-                TextView btnPrev = createNavButton(activity, "Prev", currentPageRef[0] > 0, density, theme);
+                TextView btnPrev = createNavButton(activity, MorpheStrings.t("Prev"), currentPageRef[0] > 0, density, theme);
                 btnPrev.setOnClickListener(v -> {
                     if (currentPageRef[0] > 0) {
                         currentPageRef[0]--;
@@ -6057,7 +6053,7 @@ public class NativeToolkitDialog {
                 tvPageLabel.setPadding((int) (6 * density), 0, (int) (6 * density), 0);
                 singleRow.addView(tvPageLabel);
 
-                TextView btnNext = createNavButton(activity, "Next", currentPageRef[0] < totalPages - 1, density, theme);
+                TextView btnNext = createNavButton(activity, MorpheStrings.t("Next"), currentPageRef[0] < totalPages - 1, density, theme);
                 btnNext.setOnClickListener(v -> {
                     if (currentPageRef[0] < totalPages - 1) {
                         currentPageRef[0]++;
@@ -6066,7 +6062,7 @@ public class NativeToolkitDialog {
                 });
                 singleRow.addView(btnNext);
 
-                TextView btnLast = createNavButton(activity, "Last", currentPageRef[0] < totalPages - 1, density, theme);
+                TextView btnLast = createNavButton(activity, MorpheStrings.t("Last"), currentPageRef[0] < totalPages - 1, density, theme);
                 btnLast.setOnClickListener(v -> {
                     if (currentPageRef[0] < totalPages - 1) {
                         currentPageRef[0] = totalPages - 1;
@@ -6080,7 +6076,7 @@ public class NativeToolkitDialog {
             singleRow.addView(spacerRight, new LinearLayout.LayoutParams(0, 0, 1f));
 
             TextView btnPageSelect = new TextView(activity);
-            btnPageSelect.setText(allPageSelected ? "Clear Page (" + (end - start) + ")" : "Select Page (" + (end - start) + ")");
+            btnPageSelect.setText(allPageSelected ? MorpheStrings.f("Clear Page (%d)", (end - start)) : MorpheStrings.f("Select Page (%d)", (end - start)));
             btnPageSelect.setTextSize(11f);
             btnPageSelect.setTextColor(allPageSelected ? theme.primary : theme.textPrimary);
             btnPageSelect.setTypeface(null, Typeface.BOLD);
@@ -6117,7 +6113,7 @@ public class NativeToolkitDialog {
         row1.setPadding((int) (2 * density), 0, (int) (2 * density), (int) (4 * density));
 
         TextView tvInfo = new TextView(activity);
-        tvInfo.setText("Page " + (currentPageRef[0] + 1) + " of " + totalPages + " • " + (start + 1) + "–" + end + " of " + totalItems);
+        tvInfo.setText(MorpheStrings.f("Page %d of %d • %d–%d of %d", (currentPageRef[0] + 1), totalPages, (start + 1), end, totalItems));
         tvInfo.setTextSize(12f);
         tvInfo.setTextColor(theme.textSecondary);
         tvInfo.setTypeface(null, Typeface.BOLD);
@@ -6125,7 +6121,7 @@ public class NativeToolkitDialog {
         row1.addView(tvInfo, infoLp);
 
         TextView btnPageSelect = new TextView(activity);
-        btnPageSelect.setText(allPageSelected ? "Clear Page (" + (end - start) + ")" : "Select Page (" + (end - start) + ")");
+        btnPageSelect.setText(allPageSelected ? MorpheStrings.f("Clear Page (%d)", (end - start)) : MorpheStrings.f("Select Page (%d)", (end - start)));
         btnPageSelect.setTextSize(11.5f);
         btnPageSelect.setTextColor(allPageSelected ? theme.onPrimaryContainer : theme.textPrimary);
         btnPageSelect.setTypeface(null, Typeface.BOLD);
@@ -6162,7 +6158,7 @@ public class NativeToolkitDialog {
             row2.setPadding(0, (int) (4 * density), 0, (int) (2 * density));
 
             // First button
-            TextView btnFirst = createNavButton(activity, "First", currentPageRef[0] > 0, density, theme);
+            TextView btnFirst = createNavButton(activity, MorpheStrings.t("First"), currentPageRef[0] > 0, density, theme);
             btnFirst.setOnClickListener(v -> {
                 if (currentPageRef[0] > 0) {
                     currentPageRef[0] = 0;
@@ -6172,7 +6168,7 @@ public class NativeToolkitDialog {
             row2.addView(btnFirst);
 
             // Prev button
-            TextView btnPrev = createNavButton(activity, "Prev", currentPageRef[0] > 0, density, theme);
+            TextView btnPrev = createNavButton(activity, MorpheStrings.t("Prev"), currentPageRef[0] > 0, density, theme);
             btnPrev.setOnClickListener(v -> {
                 if (currentPageRef[0] > 0) {
                     currentPageRef[0]--;
@@ -6192,7 +6188,7 @@ public class NativeToolkitDialog {
             row2.addView(tvPageLabel);
 
             // Next button
-            TextView btnNext = createNavButton(activity, "Next", currentPageRef[0] < totalPages - 1, density, theme);
+            TextView btnNext = createNavButton(activity, MorpheStrings.t("Next"), currentPageRef[0] < totalPages - 1, density, theme);
             btnNext.setOnClickListener(v -> {
                 if (currentPageRef[0] < totalPages - 1) {
                     currentPageRef[0]++;
@@ -6202,7 +6198,7 @@ public class NativeToolkitDialog {
             row2.addView(btnNext);
 
             // Last button
-            TextView btnLast = createNavButton(activity, "Last", currentPageRef[0] < totalPages - 1, density, theme);
+            TextView btnLast = createNavButton(activity, MorpheStrings.t("Last"), currentPageRef[0] < totalPages - 1, density, theme);
             btnLast.setOnClickListener(v -> {
                 if (currentPageRef[0] < totalPages - 1) {
                     currentPageRef[0] = totalPages - 1;
@@ -6230,7 +6226,7 @@ public class NativeToolkitDialog {
         final List<StorageScanner.MediaItem> items = (rawItems != null) ? new ArrayList<>(rawItems) : new ArrayList<>();
         if (items.isEmpty()) {
             TextView tvEmpty = new TextView(activity);
-            tvEmpty.setText("No media items matched the selected filters.");
+            tvEmpty.setText(MorpheStrings.t("No media items matched the selected filters."));
             tvEmpty.setTextSize(13f);
             tvEmpty.setTextColor(theme.textSecondary);
             tvEmpty.setGravity(Gravity.CENTER);
@@ -6312,7 +6308,7 @@ public class NativeToolkitDialog {
                 // Video indicator (vector play icon instead of unicode glyph)
                 if (item.duration > 0 || (item.mimeType != null && item.mimeType.startsWith("video"))) {
                     TextView tvVid = new TextView(activity);
-                    tvVid.setText(item.duration > 0 ? (int) item.duration + "s" : "Video");
+                    tvVid.setText(item.duration > 0 ? (int) item.duration + "s" : MorpheStrings.t("Video"));
                     tvVid.setTextSize(9f);
                     tvVid.setTypeface(null, Typeface.BOLD);
                     tvVid.setTextColor(Color.WHITE);
@@ -6337,7 +6333,7 @@ public class NativeToolkitDialog {
                     badge.setText("-" + item.getFormattedQuota());
                     badge.setTextColor(0xFFFFB4AB);
                 } else {
-                    badge.setText("Free");
+                    badge.setText(MorpheStrings.t("Free"));
                     badge.setTextColor(0xFF70F7E3);
                 }
                 FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
@@ -6351,11 +6347,11 @@ public class NativeToolkitDialog {
                     simBadge.setTypeface(null, Typeface.BOLD);
                     simBadge.setPadding((int) (5 * density), (int) (2 * density), (int) (5 * density), (int) (2 * density));
                     if (item.isDuplicate) {
-                        simBadge.setText("Dup #" + item.clusterId);
+                        simBadge.setText(MorpheStrings.f("Dup #%d", item.clusterId));
                         simBadge.setTextColor(0xFFFFD8E4);
                         simBadge.setBackground(createRoundedDrawable(0xDD7D2938, 4 * density));
                     } else {
-                        simBadge.setText("Keep #" + item.clusterId);
+                        simBadge.setText(MorpheStrings.f("Keep #%d", item.clusterId));
                         simBadge.setTextColor(0xFFD0E8FF);
                         simBadge.setBackground(createRoundedDrawable(0xDD004A77, 4 * density));
                     }
@@ -6539,7 +6535,7 @@ public class NativeToolkitDialog {
                     badge.setTextColor(theme.isDark ? 0xFFFFB4AB : 0xFFBA1A1A);
                     badge.setBackground(createRoundedDrawable(theme.isDark ? 0xFF3E1E1E : 0xFFFFDAD6, 8 * density));
                 } else {
-                    badge.setText("Free 0B");
+                    badge.setText(MorpheStrings.t("Free 0B"));
                     badge.setTextColor(theme.isDark ? 0xFF70F7E3 : 0xFF006A60);
                     badge.setBackground(createRoundedDrawable(theme.isDark ? 0xFF1D3E38 : 0xFFCCE8E3, 8 * density));
                 }
@@ -7417,7 +7413,7 @@ public class NativeToolkitDialog {
         SimpleDateFormat tFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
 
         TextView btnDate = new TextView(activity);
-        btnDate.setText(initialEpochMs > 0 ? dFmt.format(new Date(initialEpochMs)) : "Select Date");
+        btnDate.setText(initialEpochMs > 0 ? dFmt.format(new Date(initialEpochMs)) : MorpheStrings.t("Select Date"));
         btnDate.setTextSize(12.5f);
         btnDate.setTextColor(initialEpochMs > 0 ? theme.primary : theme.textSecondary);
         btnDate.setGravity(Gravity.CENTER);
@@ -7428,7 +7424,7 @@ public class NativeToolkitDialog {
         btnDate.setLayoutParams(dateLp);
 
         TextView btnTime = new TextView(activity);
-        btnTime.setText(initialEpochMs > 0 ? tFmt.format(new Date(initialEpochMs)) : "Select Time");
+        btnTime.setText(initialEpochMs > 0 ? tFmt.format(new Date(initialEpochMs)) : MorpheStrings.t("Select Time"));
         btnTime.setTextSize(12.5f);
         btnTime.setTextColor(initialEpochMs > 0 ? theme.primary : theme.textSecondary);
         btnTime.setGravity(Gravity.CENTER);
@@ -7439,7 +7435,7 @@ public class NativeToolkitDialog {
         btnTime.setLayoutParams(timeLp);
 
         TextView btnClear = new TextView(activity);
-        btnClear.setText("Clear");
+        btnClear.setText(MorpheStrings.t("Clear"));
         btnClear.setTextSize(11.5f);
         btnClear.setTextColor(theme.isDark ? 0xFFFFB4AB : 0xFFBA1A1A);
         btnClear.setGravity(Gravity.CENTER);
@@ -7474,9 +7470,9 @@ public class NativeToolkitDialog {
 
         btnClear.setOnClickListener(v -> {
             selectedTime[0] = 0;
-            btnDate.setText("Select Date");
+            btnDate.setText(MorpheStrings.t("Select Date"));
             btnDate.setTextColor(theme.textSecondary);
-            btnTime.setText("Select Time");
+            btnTime.setText(MorpheStrings.t("Select Time"));
             btnTime.setTextColor(theme.textSecondary);
             listener.onSelected(0);
         });
@@ -7630,7 +7626,7 @@ public class NativeToolkitDialog {
     }
 
     private static void showActionConfirmDialog(Activity activity, String msg, Runnable onConfirm, float density, Theme theme) {
-        showActionConfirmDialog(activity, null, msg, "Confirm", onConfirm, density, theme);
+        showActionConfirmDialog(activity, null, msg, MorpheStrings.t("Confirm"), onConfirm, density, theme);
     }
 
     private static void showActionConfirmDialog(Activity activity, String title, String msg, String confirmBtnText, Runnable onConfirm, float density, Theme theme) {
@@ -7669,7 +7665,7 @@ public class NativeToolkitDialog {
         btnRow.setPadding(0, (int) (16 * density), 0, 0);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(13f);
         btnCancel.setTextColor(theme.primary);
         btnCancel.setPadding((int) (14 * density), (int) (8 * density), (int) (14 * density), (int) (8 * density));
@@ -7678,7 +7674,7 @@ public class NativeToolkitDialog {
         btnRow.addView(btnCancel);
 
         TextView btnOk = new TextView(activity);
-        btnOk.setText(confirmBtnText != null ? confirmBtnText : "Confirm");
+        btnOk.setText(confirmBtnText != null ? confirmBtnText : MorpheStrings.t("Confirm"));
         btnOk.setTextSize(13f);
         btnOk.setTypeface(null, Typeface.BOLD);
         btnOk.setTextColor(theme.onPrimary);
@@ -7825,8 +7821,8 @@ public class NativeToolkitDialog {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity)
-                        .setTitle("Locked Folder")
-                        .setDescription("Authenticate to view private media in Locked Folder");
+                        .setTitle(MorpheStrings.t("Locked Folder"))
+                        .setDescription(MorpheStrings.t("Authenticate to view private media in Locked Folder"));
 
                 java.util.concurrent.Executor executor = r -> MAIN_HANDLER.post(r);
 
@@ -7838,7 +7834,7 @@ public class NativeToolkitDialog {
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     builder.setDeviceCredentialAllowed(true);
                 } else {
-                    builder.setNegativeButton("Cancel", executor, (d, w) -> {
+                    builder.setNegativeButton(MorpheStrings.t("Cancel"), executor, (d, w) -> {
                         if (onCancelled != null) onCancelled.run();
                     });
                 }
@@ -7923,7 +7919,7 @@ public class NativeToolkitDialog {
         };
 
         // Preset 1: Burst & Duplicates
-        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_REFRESH, "Burst Duplicates", "0.80", density, theme, () -> {
+        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_REFRESH, MorpheStrings.t("Burst Duplicates"), "0.80", density, theme, () -> {
             activePresetIdx[0] = 0;
             updatePresetStyles.run();
             StorageScanner.FilterCriteria c = new StorageScanner.FilterCriteria();
@@ -7933,7 +7929,7 @@ public class NativeToolkitDialog {
         }));
 
         // Preset 2: Old Screenshots
-        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_PHOTO, "Old Screenshots", "> 90d", density, theme, () -> {
+        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_PHOTO, MorpheStrings.t("Old Screenshots"), "> 90d", density, theme, () -> {
             activePresetIdx[0] = 1;
             updatePresetStyles.run();
             StorageScanner.FilterCriteria c = new StorageScanner.FilterCriteria();
@@ -7945,7 +7941,7 @@ public class NativeToolkitDialog {
         }));
 
         // Preset 3: Heavy Videos
-        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_VIDEO, "Heavy Videos", "> 500 MB", density, theme, () -> {
+        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_VIDEO, MorpheStrings.t("Heavy Videos"), "> 500 MB", density, theme, () -> {
             activePresetIdx[0] = 2;
             updatePresetStyles.run();
             StorageScanner.FilterCriteria c = new StorageScanner.FilterCriteria();
@@ -7956,7 +7952,7 @@ public class NativeToolkitDialog {
         }));
 
         // Preset 4: Quota Hogs
-        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_SHIELD, "Quota Hogs", "Cloud", density, theme, () -> {
+        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_SHIELD, MorpheStrings.t("Quota Hogs"), MorpheStrings.t("Cloud"), density, theme, () -> {
             activePresetIdx[0] = 3;
             updatePresetStyles.run();
             StorageScanner.FilterCriteria c = new StorageScanner.FilterCriteria();
@@ -7967,7 +7963,7 @@ public class NativeToolkitDialog {
         }));
 
         // Preset 5: Chat Media (Smart Batch lives cleanly in Step 4 Selection Toolbar)
-        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_FOLDER, "Chat Media", "WhatsApp", density, theme, () -> {
+        presetCards.add((LinearLayout) createPresetCard(activity, MaterialVectorDrawable.TYPE_FOLDER, MorpheStrings.t("Chat Media"), "WhatsApp", density, theme, () -> {
             activePresetIdx[0] = 4;
             updatePresetStyles.run();
             StorageScanner.FilterCriteria c = new StorageScanner.FilterCriteria();
@@ -7995,7 +7991,7 @@ public class NativeToolkitDialog {
         int padV = (int) (8 * density);
         card.setPadding(padH, padV, padH, padV);
 
-        boolean highlight = "Smart Batch".equals(title);
+        boolean highlight = MorpheStrings.t("Smart Batch").equals(title);
         int bgFill = highlight ? theme.primaryContainer : theme.surfaceContainer;
         int strokeCol = highlight ? theme.cardBorderActive : theme.cardBorder;
         int fg = highlight ? theme.onPrimaryContainer : theme.textPrimary;
@@ -8102,10 +8098,10 @@ public class NativeToolkitDialog {
         // Cloud + local free storage headline
         TextView tvCloudTotals = new TextView(activity);
         long deviceFree = getFreeDeviceBytes();
-        tvCloudTotals.setText("Cloud Total: " + StorageScanner.formatBytes(b.totalBytes)
+        tvCloudTotals.setText(MorpheStrings.t("Cloud Total: ") + StorageScanner.formatBytes(b.totalBytes)
                 + "  •  Quota: " + StorageScanner.formatBytes(b.quotaBytes)
                 + "  •  Free: " + StorageScanner.formatBytes(b.freeBytes)
-                + (deviceFree > 0L ? "\nDevice Free: " + StorageScanner.formatBytes(deviceFree) : ""));
+                + (deviceFree > 0L ? "\n" + MorpheStrings.t("Device Free: ") + StorageScanner.formatBytes(deviceFree) : ""));
         tvCloudTotals.setTextSize(12f);
         tvCloudTotals.setLineSpacing(2 * density, 1.15f);
         tvCloudTotals.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -8123,17 +8119,17 @@ public class NativeToolkitDialog {
 
         if (b.photoBytes > 0) {
             legendRow.addView(createLegendItem(activity, MaterialVectorDrawable.TYPE_PHOTO,
-                    "Photos: " + StorageScanner.formatBytes(b.photoBytes), colPhoto, density, theme));
+                    MorpheStrings.t("Photos: ") + StorageScanner.formatBytes(b.photoBytes), colPhoto, density, theme));
         }
 
         if (b.videoBytes > 0) {
             legendRow.addView(createLegendItem(activity, MaterialVectorDrawable.TYPE_VIDEO,
-                    "Videos: " + StorageScanner.formatBytes(b.videoBytes), colVideo, density, theme));
+                    MorpheStrings.t("Videos: ") + StorageScanner.formatBytes(b.videoBytes), colVideo, density, theme));
         }
 
         if (b.screenshotBytes > 0) {
             legendRow.addView(createLegendItem(activity, MaterialVectorDrawable.TYPE_PHOTO,
-                    "Screenshots: " + StorageScanner.formatBytes(b.screenshotBytes), colScreenshot, density, theme));
+                    MorpheStrings.t("Screenshots: ") + StorageScanner.formatBytes(b.screenshotBytes), colScreenshot, density, theme));
         }
 
         hLegend.addView(legendRow);

@@ -1,5 +1,7 @@
 package app.morphe.extension.shared.patches;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -243,21 +245,21 @@ public final class PhenotypeFlagManager {
     private static String cleanCategoryTitle(String cat) {
         if (cat == null) return "";
         String s = cat.trim();
-        if (s.contains("Video Remix")) return "Video Remix & AI Styling";
-        if (s.contains("Photo Remix")) return "Photo Remix (Prompt Art)";
-        if (s.contains("Highlight Video")) return "Highlight Video Recipes";
-        if (s.contains("Outfit Try-on") || s.contains("My Fits")) return "Virtual Outfit Try-On";
-        if (s.contains("Collage") || s.contains("Scrapbook")) return "Collage & Scrapbook";
-        if (s.contains("Cinematic Photo")) return "Cinematic 3D Photos";
-        if (s.contains("Animation")) return "Animations & GIF Editor";
-        if (s.contains("Moods")) return "Moods Color Grading";
-        if (s.contains("Storefront") || s.contains("Creative Studio")) return "Creative Studio Hub";
-        if (s.contains("3D Pop-Out") || s.contains("Cutouts")) return "Memories: 3D Pop-Out";
-        if (s.contains("Player Controls") || s.contains("Sound")) return "Memories: Player & Music";
-        if (s.contains("Navigation") || s.contains("Floating Bar")) return "Floating Navigation Bar";
-        if (s.contains("Collections") || s.contains("Shelves")) return "Collections & Shelves V2";
-        if (s.contains("AI Photo") || s.contains("Editor Tools") || s.contains("Magic Editor")) return "AI Magic Editor Suite";
-        if (s.contains("OneGoogle") || s.contains("Avatar Rings")) return "Subscriber Avatar Ring";
+        if (s.contains("Video Remix")) return MorpheStrings.t("Video Remix & AI Styling");
+        if (s.contains("Photo Remix")) return MorpheStrings.t("Photo Remix (Prompt Art)");
+        if (s.contains("Highlight Video")) return MorpheStrings.t("Highlight Video Recipes");
+        if (s.contains("Outfit Try-on") || s.contains("My Fits")) return MorpheStrings.t("Virtual Outfit Try-On");
+        if (s.contains("Collage") || s.contains("Scrapbook")) return MorpheStrings.t("Collage & Scrapbook");
+        if (s.contains("Cinematic Photo")) return MorpheStrings.t("Cinematic 3D Photos");
+        if (s.contains("Animation")) return MorpheStrings.t("Animations & GIF Editor");
+        if (s.contains("Moods")) return MorpheStrings.t("Moods Color Grading");
+        if (s.contains("Storefront") || s.contains("Creative Studio")) return MorpheStrings.t("Creative Studio Hub");
+        if (s.contains("3D Pop-Out") || s.contains("Cutouts")) return MorpheStrings.t("Memories: 3D Pop-Out");
+        if (s.contains("Player Controls") || s.contains("Sound")) return MorpheStrings.t("Memories: Player & Music");
+        if (s.contains("Navigation") || s.contains("Floating Bar")) return MorpheStrings.t("Floating Navigation Bar");
+        if (s.contains("Collections") || s.contains("Shelves")) return MorpheStrings.t("Collections & Shelves V2");
+        if (s.contains("AI Photo") || s.contains("Editor Tools") || s.contains("Magic Editor")) return MorpheStrings.t("AI Magic Editor Suite");
+        if (s.contains("OneGoogle") || s.contains("Avatar Rings")) return MorpheStrings.t("Subscriber Avatar Ring");
 
         s = s.replaceAll("^[\\p{So}\\p{Cs}\\p{Cn}\\p{Sk}\\p{Sc}\\s]+", "");
         s = s.replaceAll("(?i)^Create\\s*Tab:\\s*(Tool\\s*\\d+\\s*—\\s*)?", "");
@@ -1042,21 +1044,21 @@ public final class PhenotypeFlagManager {
                     prefs.edit().putBoolean("_presets_loaded", true).apply();
                     GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                     reloadData();
-                    Toast.makeText(activity, "Loaded " + PhotoFlagsRegistry.CURATED_FLAGS.size() + " Morphe presets!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.f("Loaded %d Morphe presets!", PhotoFlagsRegistry.CURATED_FLAGS.size()), Toast.LENGTH_SHORT).show();
                 });
-                tvSub.setText("0 Flags Configured");
+                tvSub.setText(MorpheStrings.t("0 Flags Configured"));
             } else if (!currentFilterQuery.isEmpty() && totalMatched == 0) {
                 emptyContainer.setVisibility(View.VISIBLE);
-                renderEmptyMessage(activity, emptyContainer, "No flags matched \"" + currentFilterQuery + "\"", density, theme);
-                tvSub.setText("0 Flags Matched (" + totalFlagsCount + " Total)");
+                renderEmptyMessage(activity, emptyContainer, MorpheStrings.f("No flags matched \"%s\"", currentFilterQuery), density, theme);
+                tvSub.setText(MorpheStrings.f("0 Flags Matched (%d Total)", totalFlagsCount));
             } else {
                 emptyContainer.setVisibility(View.GONE);
                 if (selectedTab == TAB_CUSTOM) {
-                    tvSub.setText(customKeysSet.size() + " Custom Flags");
+                    tvSub.setText(MorpheStrings.f("%d Custom Flags", customKeysSet.size()));
                 } else if (currentFilterQuery.isEmpty()) {
-                    tvSub.setText(totalFlagsCount + " Flags Configured");
+                    tvSub.setText(MorpheStrings.f("%d Flags Configured", totalFlagsCount));
                 } else {
-                    tvSub.setText(totalMatched + " Found (" + totalFlagsCount + " Total)");
+                    tvSub.setText(MorpheStrings.f("%d Found (%d Total)", totalMatched, totalFlagsCount));
                 }
             }
         }
@@ -1140,7 +1142,7 @@ public final class PhenotypeFlagManager {
 
         private void appendSectionToRows(DisplayItem header, List<DisplayItem> section) {
             displayedRows.add(new DisplayRow(header, null));
-            boolean isExpanded = (header.headerTitle != null && header.headerTitle.startsWith("Custom Flags"))
+            boolean isExpanded = (header.headerTitle != null && header.headerTitle.startsWith(MorpheStrings.t("Custom Flags")))
                     || (currentFilterQuery.isEmpty()
                         ? expandedCategories.contains(header.headerTitle)
                         : !searchCollapsedCategories.contains(header.headerTitle));
@@ -1168,18 +1170,18 @@ public final class PhenotypeFlagManager {
             layout.setPadding(mPad, (int) (4 * density), mPad, (int) (12 * density));
 
             TextView tvMsg = new TextView(activity);
-            tvMsg.setText("Are you sure you want to remove all " + customKeysSet.size() + " custom flags?\n\nCurated Morphe flags will remain intact.");
+            tvMsg.setText(MorpheStrings.f("Are you sure you want to remove all %d custom flags?\n\nCurated Morphe flags will remain intact.", customKeysSet.size()));
             tvMsg.setTextSize(13);
             tvMsg.setTextColor(theme.textPrimary);
             tvMsg.setLineSpacing(0, 1.25f);
             layout.addView(tvMsg);
 
-            createM3ActionDialog(activity, "Clear All Custom Flags?", layout, "Clear all", () -> {
+            createM3ActionDialog(activity, MorpheStrings.t("Clear All Custom Flags?"), layout, MorpheStrings.t("Clear all"), () -> {
                 PhenotypeSeedData.restoreOfficialFlags(activity, prefs, customKeysSet);
                 prefs.edit().remove(CUSTOM_FLAGS_KEY).apply();
                 selectedTab = TAB_CURATED;
                 reloadData();
-                Toast.makeText(activity, "Reverted custom flags to official baseline", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Reverted custom flags to official baseline"), Toast.LENGTH_SHORT).show();
             }, true).show();
         }
 
@@ -1192,19 +1194,19 @@ public final class PhenotypeFlagManager {
             layout.setPadding(mPad, (int) (4 * density), mPad, (int) (12 * density));
 
             TextView tvMsg = new TextView(activity);
-            tvMsg.setText("Are you sure you want to delete custom override \"" + key + "\"?\n\nIt will revert to the official baseline value.");
+            tvMsg.setText(MorpheStrings.f("Are you sure you want to delete custom override \"%s\"?\n\nIt will revert to the official baseline value.", key));
             tvMsg.setTextSize(13);
             tvMsg.setTextColor(theme.textPrimary);
             tvMsg.setLineSpacing(0, 1.25f);
             layout.addView(tvMsg);
 
-            createM3ActionDialog(activity, "Delete Custom Flag?", layout, "Delete", () -> {
+            createM3ActionDialog(activity, MorpheStrings.t("Delete Custom Flag?"), layout, MorpheStrings.t("Delete"), () -> {
                 PhenotypeSeedData.restoreOfficialFlags(activity, prefs, Collections.singleton(key));
                 Set<String> set = new HashSet<>(prefs.getStringSet(CUSTOM_FLAGS_KEY, Collections.emptySet()));
                 set.remove(key);
                 prefs.edit().putStringSet(CUSTOM_FLAGS_KEY, set).apply();
                 reloadData();
-                Toast.makeText(activity, "Reverted to official baseline: " + key, Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("Reverted to official baseline: %s", key), Toast.LENGTH_SHORT).show();
             }, true).show();
         }
 
@@ -1286,13 +1288,13 @@ public final class PhenotypeFlagManager {
                 hHolder.tvTrigger.setTextColor(theme.textSecondary);
 
                 // Handle Custom Flags Header (with Clear All button)
-                if (item.headerTitle != null && item.headerTitle.startsWith("Custom Flags")) {
-                    hHolder.tvTitle.setText("Custom Flags (" + customKeysSet.size() + ")");
+                if (item.headerTitle != null && item.headerTitle.startsWith(MorpheStrings.t("Custom Flags"))) {
+                    hHolder.tvTitle.setText(MorpheStrings.f("Custom Flags (%d)", customKeysSet.size()));
                     hHolder.tvBadge.setVisibility(View.GONE);
                     hHolder.ivChevron.setVisibility(View.GONE);
                     hHolder.tvTrigger.setVisibility(View.GONE);
                     hHolder.btnToggleAll.setVisibility(View.VISIBLE);
-                    hHolder.btnToggleAll.setText("Clear All");
+                    hHolder.btnToggleAll.setText(MorpheStrings.t("Clear All"));
                     hHolder.btnToggleAll.setTextColor(theme.isDark ? 0xFFFFB4AB : 0xFFBA1A1A);
                     hHolder.btnToggleAll.setBackground(createRoundedDrawable(theme.isDark ? 0xFF3E1E1E : 0xFFFFDAD6, 10 * density));
                     hHolder.btnToggleAll.setOnClickListener(v -> clearAllCustomFlagsDialog());
@@ -1376,11 +1378,11 @@ public final class PhenotypeFlagManager {
                     hHolder.btnToggleAll.setVisibility(View.VISIBLE);
                     boolean allEnabled = enabledInCat == totalInCat;
                     if (allEnabled) {
-                        hHolder.btnToggleAll.setText("Disable all");
+                        hHolder.btnToggleAll.setText(MorpheStrings.t("Disable all"));
                         hHolder.btnToggleAll.setTextColor(theme.disableAllText);
                         hHolder.btnToggleAll.setBackground(createRoundedDrawable(theme.disableAllBg, 10 * density));
                     } else {
-                        hHolder.btnToggleAll.setText("Enable all");
+                        hHolder.btnToggleAll.setText(MorpheStrings.t("Enable all"));
                         hHolder.btnToggleAll.setTextColor(theme.enableAllText);
                         hHolder.btnToggleAll.setBackground(createRoundedDrawable(theme.enableAllBg, 10 * density));
                     }
@@ -1402,7 +1404,7 @@ public final class PhenotypeFlagManager {
                         edit.apply();
                         GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                         reloadData();
-                        Toast.makeText(activity, (targetState ? "Enabled " : "Disabled ") + totalInCat + " flags in " + cat, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.f(targetState ? "Enabled %d flags in %s" : "Disabled %d flags in %s", totalInCat, cleanCategoryTitle(cat)), Toast.LENGTH_SHORT).show();
                     });
                 } else {
                     hHolder.btnToggleAll.setVisibility(View.GONE);
@@ -1602,7 +1604,7 @@ public final class PhenotypeFlagManager {
                     }
                     updateSubtitleText();
                     notifyDataSetChanged();
-                    Toast.makeText(activity, "Updated: " + item.getTitle(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.f("Updated: %s", item.getTitle()), Toast.LENGTH_SHORT).show();
                 };
 
                 holder.swToggle.setOnClickListener(toggleAction);
@@ -1705,7 +1707,7 @@ public final class PhenotypeFlagManager {
                 backDrawable = new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_ARROW_BACK, theme.textPrimary);
             }
             View btnBack = MorpheUiPrimitives.createHeaderIconButton(
-                    activity, backDrawable, density, theme, "Navigate back", dialog::dismiss);
+                    activity, backDrawable, density, theme, MorpheStrings.t("Navigate back"), dialog::dismiss);
             ((LinearLayout.LayoutParams) btnBack.getLayoutParams()).setMargins((int) (-8 * density), 0, (int) (4 * density), 0);
             topBar.addView(btnBack);
         } else {
@@ -1734,7 +1736,7 @@ public final class PhenotypeFlagManager {
         titleCol.setLayoutParams(titleLp);
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Photos Flags");
+        tvTitle.setText(MorpheStrings.t("Photos Flags"));
         tvTitle.setTextSize(17.5f);
         tvTitle.setTextColor(theme.textPrimary);
         tvTitle.setTypeface(null, Typeface.BOLD);
@@ -1747,7 +1749,7 @@ public final class PhenotypeFlagManager {
         titleCol.addView(tvTitle);
 
         TextView tvSub = new TextView(activity);
-        tvSub.setText("Loading flags...");
+        tvSub.setText(MorpheStrings.t("Loading flags..."));
         tvSub.setTextSize(11.5f);
         tvSub.setTextColor(theme.textSecondary);
         titleCol.addView(tvSub);
@@ -1790,7 +1792,7 @@ public final class PhenotypeFlagManager {
         inputWrapper.addView(ivSearchIcon);
 
         EditText etSearch = new EditText(activity);
-        etSearch.setHint("Search flags, keys or values...");
+        etSearch.setHint(MorpheStrings.t("Search flags, keys or values..."));
         etSearch.setTextSize(13.5f);
         etSearch.setTextColor(theme.textPrimary);
         etSearch.setHintTextColor(theme.textSecondary);
@@ -1829,7 +1831,7 @@ public final class PhenotypeFlagManager {
         int tPadV = (int) (7 * density);
 
         TextView tabCurated = new TextView(activity);
-        tabCurated.setText("Morphe Flags");
+        tabCurated.setText(MorpheStrings.t("Morphe Flags"));
         tabCurated.setTextSize(13);
         tabCurated.setTypeface(null, Typeface.BOLD);
         tabCurated.setGravity(Gravity.CENTER);
@@ -1848,7 +1850,7 @@ public final class PhenotypeFlagManager {
         tabCurated.setFocusable(true);
 
         TextView tabCustom = new TextView(activity);
-        tabCustom.setText("Custom Flags");
+        tabCustom.setText(MorpheStrings.t("Custom Flags"));
         tabCustom.setTextSize(13);
         tabCustom.setTypeface(null, Typeface.BOLD);
         tabCustom.setGravity(Gravity.CENTER);
@@ -1879,22 +1881,22 @@ public final class PhenotypeFlagManager {
 
         int gap = (int) (4 * density);
 
-        LinearLayout btnEnableAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_CHECK, "Enable all", density, theme);
+        LinearLayout btnEnableAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_CHECK, MorpheStrings.t("Enable all"), density, theme);
         LinearLayout.LayoutParams p1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         p1.rightMargin = gap;
         btnEnableAllGlobal.setLayoutParams(p1);
 
-        LinearLayout btnDisableAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_CLOSE, "Disable all", density, theme);
+        LinearLayout btnDisableAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_CLOSE, MorpheStrings.t("Disable all"), density, theme);
         LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         p2.rightMargin = gap;
         btnDisableAllGlobal.setLayoutParams(p2);
 
-        LinearLayout btnExpandAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_EXPAND, "Expand all", density, theme);
+        LinearLayout btnExpandAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_EXPAND, MorpheStrings.t("Expand all"), density, theme);
         LinearLayout.LayoutParams p3 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         p3.rightMargin = gap;
         btnExpandAllGlobal.setLayoutParams(p3);
 
-        LinearLayout btnCollapseAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_COLLAPSE, "Collapse all", density, theme);
+        LinearLayout btnCollapseAllGlobal = createQuickActionPill(activity, MaterialVectorDrawable.TYPE_COLLAPSE, MorpheStrings.t("Collapse all"), density, theme);
         LinearLayout.LayoutParams p4 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         btnCollapseAllGlobal.setLayoutParams(p4);
 
@@ -1951,7 +1953,7 @@ public final class PhenotypeFlagManager {
         btnApply.setLayoutParams(applyLp);
 
         TextView tvApply = new TextView(activity);
-        tvApply.setText("Apply and restart");
+        tvApply.setText(MorpheStrings.t("Apply and restart"));
         tvApply.setTextSize(14.5f);
         tvApply.setTypeface(null, Typeface.BOLD);
         tvApply.setTextColor(theme.onPrimary);
@@ -1978,16 +1980,16 @@ public final class PhenotypeFlagManager {
         btnEnableAllGlobal.setOnClickListener(v -> {
             List<DisplayItem> targetFlags = adapter.getActiveFilteredFlags();
             if (targetFlags.isEmpty()) {
-                Toast.makeText(activity, "No matching flags to enable", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("No matching flags to enable"), Toast.LENGTH_SHORT).show();
                 return;
             }
             int count = targetFlags.size();
             boolean isCustom = adapter.getSelectedTab() == FlagAdapter.TAB_CUSTOM;
             String filterQuery = adapter.getCurrentFilterQuery();
-            String title = isCustom ? "Enable " + count + " Custom Flags?" : "Enable " + count + " Flags?";
+            String title = isCustom ? MorpheStrings.f("Enable %d Custom Flags?", count) : MorpheStrings.f("Enable %d Flags?", count);
             String msg = filterQuery.isEmpty()
-                    ? "Are you sure you want to enable all " + count + (isCustom ? " custom flags?" : " Morphe flags?")
-                    : "Are you sure you want to enable " + count + " flags matching \"" + filterQuery + "\"?";
+                    ? MorpheStrings.f(isCustom ? "Are you sure you want to enable all %d custom flags?" : "Are you sure you want to enable all %d Morphe flags?", count)
+                    : MorpheStrings.f("Are you sure you want to enable %d flags matching \"%s\"?", count, filterQuery);
 
             LinearLayout msgLayout = new LinearLayout(activity);
             msgLayout.setOrientation(LinearLayout.VERTICAL);
@@ -2001,7 +2003,7 @@ public final class PhenotypeFlagManager {
             tvMsg.setLineSpacing(0, 1.25f);
             msgLayout.addView(tvMsg);
 
-            createM3ActionDialog(activity, title, msgLayout, "Enable (" + count + ")", () -> {
+            createM3ActionDialog(activity, title, msgLayout, MorpheStrings.f("Enable (%d)", count), () -> {
                 SharedPreferences.Editor edit = prefs.edit();
                 if (!isCustom) {
                     for (DisplayItem item : targetFlags) {
@@ -2031,23 +2033,23 @@ public final class PhenotypeFlagManager {
                 edit.apply();
                 GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                 adapter.reloadData();
-                Toast.makeText(activity, "Enabled " + count + " flags! Tap 'Apply and restart' to apply.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("Enabled %d flags! Tap 'Apply and restart' to apply.", count), Toast.LENGTH_SHORT).show();
             }).show();
         });
 
         btnDisableAllGlobal.setOnClickListener(v -> {
             List<DisplayItem> targetFlags = adapter.getActiveFilteredFlags();
             if (targetFlags.isEmpty()) {
-                Toast.makeText(activity, "No matching flags to disable", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("No matching flags to disable"), Toast.LENGTH_SHORT).show();
                 return;
             }
             int count = targetFlags.size();
             boolean isCustom = adapter.getSelectedTab() == FlagAdapter.TAB_CUSTOM;
             String filterQuery = adapter.getCurrentFilterQuery();
-            String title = isCustom ? "Disable " + count + " Custom Flags?" : "Disable " + count + " Flags?";
+            String title = isCustom ? MorpheStrings.f("Disable %d Custom Flags?", count) : MorpheStrings.f("Disable %d Flags?", count);
             String msg = filterQuery.isEmpty()
-                    ? "Are you sure you want to disable all " + count + (isCustom ? " custom flags?" : " Morphe flags?")
-                    : "Are you sure you want to disable " + count + " flags matching \"" + filterQuery + "\"?";
+                    ? MorpheStrings.f(isCustom ? "Are you sure you want to disable all %d custom flags?" : "Are you sure you want to disable all %d Morphe flags?", count)
+                    : MorpheStrings.f("Are you sure you want to disable %d flags matching \"%s\"?", count, filterQuery);
 
             LinearLayout msgLayout = new LinearLayout(activity);
             msgLayout.setOrientation(LinearLayout.VERTICAL);
@@ -2061,7 +2063,7 @@ public final class PhenotypeFlagManager {
             tvMsg.setLineSpacing(0, 1.25f);
             msgLayout.addView(tvMsg);
 
-            createM3ActionDialog(activity, title, msgLayout, "Disable (" + count + ")", () -> {
+            createM3ActionDialog(activity, title, msgLayout, MorpheStrings.f("Disable (%d)", count), () -> {
                 SharedPreferences.Editor edit = prefs.edit();
                 if (!isCustom) {
                     for (DisplayItem item : targetFlags) {
@@ -2089,18 +2091,18 @@ public final class PhenotypeFlagManager {
                 edit.apply();
                 GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                 adapter.reloadData();
-                Toast.makeText(activity, "Disabled " + count + " flags! Tap 'Apply and restart' to apply.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("Disabled %d flags! Tap 'Apply and restart' to apply.", count), Toast.LENGTH_SHORT).show();
             }).show();
         });
 
         btnExpandAllGlobal.setOnClickListener(v -> {
             adapter.expandAll();
-            Toast.makeText(activity, "Expanded all categories", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Expanded all categories"), Toast.LENGTH_SHORT).show();
         });
 
         btnCollapseAllGlobal.setOnClickListener(v -> {
             adapter.collapseAll();
-            Toast.makeText(activity, "Collapsed all categories", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Collapsed all categories"), Toast.LENGTH_SHORT).show();
         });
 
         tabCurated.setOnClickListener(v -> adapter.setSelectedTab(FlagAdapter.TAB_CURATED));
@@ -2127,8 +2129,8 @@ public final class PhenotypeFlagManager {
                 tabBar.setVisibility(View.GONE);
             } else {
                 tabBar.setVisibility(View.VISIBLE);
-                tabCurated.setText("Morphe Flags (" + curatedCount + ")");
-                tabCustom.setText("Custom Flags (" + customCount + ")");
+                tabCurated.setText(MorpheStrings.f("Morphe Flags (%d)", curatedCount));
+                tabCustom.setText(MorpheStrings.f("Custom Flags (%d)", customCount));
                 if (selTab == FlagAdapter.TAB_CURATED) {
                     tabCurated.setBackground(createRoundedDrawable(theme.primary, 14 * density));
                     tabCurated.setTextColor(theme.onPrimary);
@@ -2294,7 +2296,7 @@ public final class PhenotypeFlagManager {
         box.addView(iconCircle);
 
         TextView title = new TextView(activity);
-        title.setText("No Flags Configured");
+        title.setText(MorpheStrings.t("No Flags Configured"));
         title.setTextSize(16);
         title.setTextColor(theme.textPrimary);
         title.setTypeface(null, Typeface.BOLD);
@@ -2303,7 +2305,7 @@ public final class PhenotypeFlagManager {
         box.addView(title);
 
         TextView desc = new TextView(activity);
-        desc.setText("Google Photos is running in stock mode.\nLoad Morphe presets or tap + to add a custom flag.");
+        desc.setText(MorpheStrings.t("Google Photos is running in stock mode.\nLoad Morphe presets or tap + to add a custom flag."));
         desc.setTextSize(13);
         desc.setTextColor(theme.textSecondary);
         desc.setGravity(Gravity.CENTER);
@@ -2332,7 +2334,7 @@ public final class PhenotypeFlagManager {
             btnLoadPresets.addView(ivPreset);
 
             TextView tvLoad = new TextView(activity);
-            tvLoad.setText("Load Recommended Presets");
+            tvLoad.setText(MorpheStrings.t("Load Recommended Presets"));
             tvLoad.setTextSize(13f);
             tvLoad.setTypeface(null, Typeface.BOLD);
             tvLoad.setTextColor(theme.onPrimary);
@@ -2381,18 +2383,18 @@ public final class PhenotypeFlagManager {
         msgLayout.setPadding(mPad, (int) (4 * density), mPad, (int) (12 * density));
 
         TextView tvMsg = new TextView(activity);
-        tvMsg.setText("This will activate all " + PhotoFlagsRegistry.CURATED_FLAGS.size() + " curated Morphe feature flags across AI tools, Create Tab, Stories, and Navigation.\n\nExisting values will be kept, and missing overrides will be enabled.");
+        tvMsg.setText(MorpheStrings.f("This will activate all %d curated Morphe feature flags across AI tools, Create Tab, Stories, and Navigation.\n\nExisting values will be kept, and missing overrides will be enabled.", PhotoFlagsRegistry.CURATED_FLAGS.size()));
         tvMsg.setTextSize(13);
         tvMsg.setTextColor(theme.textPrimary);
         tvMsg.setLineSpacing(0, 1.25f);
         msgLayout.addView(tvMsg);
 
-        createM3ActionDialog(activity, "Load Recommended Presets", msgLayout, "Apply presets", () -> {
+        createM3ActionDialog(activity, MorpheStrings.t("Load Recommended Presets"), msgLayout, MorpheStrings.t("Apply presets"), () -> {
             PhotoFlagsRegistry.applyCuratedDefaults(prefs);
             prefs.edit().putBoolean("_presets_loaded", true).apply();
             GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
             if (onComplete != null) onComplete.run();
-            Toast.makeText(activity, "Loaded " + PhotoFlagsRegistry.CURATED_FLAGS.size() + " Morphe presets! Restart to take effect.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, MorpheStrings.f("Loaded %d Morphe presets! Restart to take effect.", PhotoFlagsRegistry.CURATED_FLAGS.size()), Toast.LENGTH_LONG).show();
         }).show();
     }
 
@@ -2451,22 +2453,22 @@ public final class PhenotypeFlagManager {
         List<MenuItem> items = new ArrayList<>();
 
         // 1. Import from File (SAF)
-        items.add(new MenuItem("quantum_gm_ic_file_download_vd_theme_24", MaterialVectorDrawable.TYPE_IMPORT, "Import from File", "Load flags from a .json or .txt backup via system file picker", () -> {
+        items.add(new MenuItem("quantum_gm_ic_file_download_vd_theme_24", MaterialVectorDrawable.TYPE_IMPORT, MorpheStrings.t("Import from File"), MorpheStrings.t("Load flags from a .json or .txt backup via system file picker"), () -> {
             launchSafImport(activity, prefs, onRefresh);
         }));
 
         // 2. Export to File (SAF)
-        items.add(new MenuItem("quantum_gm_ic_save_alt_vd_theme_24", MaterialVectorDrawable.TYPE_EXPORT, "Export to File", "Save configured flags to storage via system document creator", () -> {
+        items.add(new MenuItem("quantum_gm_ic_save_alt_vd_theme_24", MaterialVectorDrawable.TYPE_EXPORT, MorpheStrings.t("Export to File"), MorpheStrings.t("Save configured flags to storage via system document creator"), () -> {
             launchSafExport(activity, prefs);
         }));
 
         // 3. Bulk Paste Text
-        items.add(new MenuItem("photos_quantum_gm_ic_edit_vd_theme_18", MaterialVectorDrawable.TYPE_PASTE, "Bulk Paste Text", "Paste key=value lines, JSON, or XML directly", () -> {
+        items.add(new MenuItem("photos_quantum_gm_ic_edit_vd_theme_18", MaterialVectorDrawable.TYPE_PASTE, MorpheStrings.t("Bulk Paste Text"), MorpheStrings.t("Paste key=value lines, JSON, or XML directly"), () -> {
             showBulkPasteDialog(activity, prefs, onRefresh);
         }));
 
         // 4. Copy All to Clipboard
-        items.add(new MenuItem("quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD, "Copy All to Clipboard", "Copy all configured flags to clipboard as JSON", () -> {
+        items.add(new MenuItem("quantum_gm_ic_content_copy_vd_theme_24", MaterialVectorDrawable.TYPE_CLIPBOARD, MorpheStrings.t("Copy All to Clipboard"), MorpheStrings.t("Copy all configured flags to clipboard as JSON"), () -> {
             Map<String, ?> all = prefs.getAll();
             JSONObject json = new JSONObject();
             try {
@@ -2478,15 +2480,15 @@ public final class PhenotypeFlagManager {
                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
                     cm.setPrimaryClip(ClipData.newPlainText("Flags JSON", json.toString(2)));
-                    Toast.makeText(activity, "Copied " + json.length() + " flags to clipboard", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.f("Copied %d flags to clipboard", json.length()), Toast.LENGTH_SHORT).show();
                 }
             } catch (Exception e) {
-                Toast.makeText(activity, "Export failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Export failed: ") + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }));
 
         // 5. Share Flags Backup
-        items.add(new MenuItem("quantum_gm_ic_share_vd_theme_24", MaterialVectorDrawable.TYPE_EXPORT, "Share Flags Backup", "Share active flags JSON via messaging, cloud, or notes", () -> {
+        items.add(new MenuItem("quantum_gm_ic_share_vd_theme_24", MaterialVectorDrawable.TYPE_EXPORT, MorpheStrings.t("Share Flags Backup"), MorpheStrings.t("Share active flags JSON via messaging, cloud, or notes"), () -> {
             Map<String, ?> all = prefs.getAll();
             JSONObject json = new JSONObject();
             try {
@@ -2499,14 +2501,14 @@ public final class PhenotypeFlagManager {
                 sendIntent.setAction(Intent.ACTION_SEND);
                 sendIntent.putExtra(Intent.EXTRA_TEXT, json.toString(2));
                 sendIntent.setType("text/plain");
-                Intent shareIntent = Intent.createChooser(sendIntent, "Share Flags Backup");
+                Intent shareIntent = Intent.createChooser(sendIntent, MorpheStrings.t("Share Flags Backup"));
                 activity.startActivity(shareIntent);
             } catch (Exception e) {
-                Toast.makeText(activity, "Share failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Share failed: ") + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }));
 
-        Dialog dialog = createM3Dialog(activity, "Flag Options", null);
+        Dialog dialog = createM3Dialog(activity, MorpheStrings.t("Flag Options"), null);
 
         for (MenuItem mi : items) {
             LinearLayout row = new LinearLayout(activity);
@@ -2706,7 +2708,7 @@ public final class PhenotypeFlagManager {
             SafHelperFragment fragment = new SafHelperFragment();
             fragment.setOpenCallback(uri -> {
                 if (uri == null) return;
-                Dialog loading = showLoadingDialog(activity, "Importing Flags...", "Reading file and saving overrides...");
+                Dialog loading = showLoadingDialog(activity, MorpheStrings.t("Importing Flags..."), MorpheStrings.t("Reading file and saving overrides..."));
                 IO_EXECUTOR.execute(() -> {
                     int count = 0;
                     try {
@@ -2723,7 +2725,7 @@ public final class PhenotypeFlagManager {
                     final int finalCount = count;
                     activity.runOnUiThread(() -> {
                         loading.dismiss();
-                        Toast.makeText(activity, "✓ Imported " + finalCount + " flags from file!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.f("✓ Imported %d flags from file!", finalCount), Toast.LENGTH_SHORT).show();
                         if (onRefresh != null) onRefresh.run();
                     });
                 });
@@ -2733,7 +2735,7 @@ public final class PhenotypeFlagManager {
             fragment.openDocument(new String[]{"text/plain", "application/json", "text/xml", "*/*"});
         } catch (Throwable t) {
             Logger.printException(() -> "Error launching SAF file picker", t);
-            Toast.makeText(activity, "Could not open file picker", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Could not open file picker"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2759,9 +2761,9 @@ public final class PhenotypeFlagManager {
                     final boolean finalSuccess = success;
                     activity.runOnUiThread(() -> {
                         if (finalSuccess) {
-                            Toast.makeText(activity, "✓ Exported flags to file!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, MorpheStrings.t("✓ Exported flags to file!"), Toast.LENGTH_SHORT).show();
                         } else {
-                            Toast.makeText(activity, "Failed to save file", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, MorpheStrings.t("Failed to save file"), Toast.LENGTH_SHORT).show();
                         }
                     });
                 });
@@ -2771,7 +2773,7 @@ public final class PhenotypeFlagManager {
             fragment.createDocument("morphe_photos_flags.json", "application/json");
         } catch (Throwable t) {
             Logger.printException(() -> "Error launching SAF file save", t);
-            Toast.makeText(activity, "Could not open file saver", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Could not open file saver"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2779,7 +2781,7 @@ public final class PhenotypeFlagManager {
         String jsonStr = generateExportJson(prefs);
         ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("Photos Flags", jsonStr));
+            cm.setPrimaryClip(ClipData.newPlainText(MorpheStrings.t("Photos Flags"), jsonStr));
             Toast.makeText(activity, "✓ Copied flags to clipboard!", Toast.LENGTH_SHORT).show();
         }
     }
@@ -2811,7 +2813,7 @@ public final class PhenotypeFlagManager {
         layout.setPadding(p, 0, p, (int) (8 * density));
 
         TextView tvHelp = new TextView(activity);
-        tvHelp.setText("Paste Key=Value lines, JSON preset, or Phenotype XML:");
+        tvHelp.setText(MorpheStrings.t("Paste Key=Value lines, JSON preset, or Phenotype XML:"));
         tvHelp.setTextSize(12);
         tvHelp.setTextColor(theme.textSecondary);
         tvHelp.setPadding(0, 0, 0, (int) (6 * density));
@@ -2844,7 +2846,7 @@ public final class PhenotypeFlagManager {
         btnPasteClipboard.addView(ivPaste);
 
         TextView tvPaste = new TextView(activity);
-        tvPaste.setText("Paste from clipboard");
+        tvPaste.setText(MorpheStrings.t("Paste from clipboard"));
         tvPaste.setTextSize(12);
         tvPaste.setTypeface(null, Typeface.BOLD);
         tvPaste.setTextColor(ivPasteColor);
@@ -2852,7 +2854,7 @@ public final class PhenotypeFlagManager {
         actionRow.addView(btnPasteClipboard);
 
         TextView tvCountPreview = new TextView(activity);
-        tvCountPreview.setText("0 flags detected");
+        tvCountPreview.setText(MorpheStrings.t("0 flags detected"));
         tvCountPreview.setTextSize(12);
         tvCountPreview.setTextColor(theme.textSecondary);
         tvCountPreview.setGravity(Gravity.END);
@@ -2862,7 +2864,7 @@ public final class PhenotypeFlagManager {
         layout.addView(actionRow);
 
         EditText etInput = new EditText(activity);
-        etInput.setHint("Paste flags here...\ne.g.\n45705305=true\n45762698=2\n45531621=true");
+        etInput.setHint(MorpheStrings.t("Paste flags here...\ne.g.\n45705305=true\n45762698=2\n45531621=true"));
         etInput.setTextSize(13);
         etInput.setTextColor(theme.textPrimary);
         etInput.setHintTextColor(theme.textSecondary);
@@ -2885,7 +2887,7 @@ public final class PhenotypeFlagManager {
                 countRunnable[0] = () -> {
                     IO_EXECUTOR.execute(() -> {
                         int detected = countFlagsInText(text);
-                        activity.runOnUiThread(() -> tvCountPreview.setText(detected + " flags detected"));
+                        activity.runOnUiThread(() -> tvCountPreview.setText(MorpheStrings.f("%d flags detected", detected)));
                     });
                 };
                 MAIN_HANDLER.postDelayed(countRunnable[0], 250);
@@ -2899,23 +2901,23 @@ public final class PhenotypeFlagManager {
                 CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
                 if (text != null) {
                     etInput.setText(text);
-                    Toast.makeText(activity, "Pasted from clipboard", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Pasted from clipboard"), Toast.LENGTH_SHORT).show();
                 }
             } else {
-                Toast.makeText(activity, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.t("Clipboard is empty"), Toast.LENGTH_SHORT).show();
             }
         });
 
-        Dialog dialog = createM3ActionDialog(activity, "Bulk Paste Flags", layout, "Import all", () -> {
+        Dialog dialog = createM3ActionDialog(activity, MorpheStrings.t("Bulk Paste Flags"), layout, MorpheStrings.t("Import all"), () -> {
             String text = etInput.getText().toString().trim();
             if (!text.isEmpty()) {
-                Dialog loading = showLoadingDialog(activity, "Importing Flags...", "Parsing flags and saving overrides...");
+                Dialog loading = showLoadingDialog(activity, MorpheStrings.t("Importing Flags..."), MorpheStrings.t("Parsing flags and saving overrides..."));
                 IO_EXECUTOR.execute(() -> {
                     BufferedReader reader = new BufferedReader(new StringReader(text));
                     int count = importFlagsStream(activity, prefs, reader);
                     activity.runOnUiThread(() -> {
                         loading.dismiss();
-                        Toast.makeText(activity, "✓ Imported " + count + " flags!", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.f("✓ Imported %d flags!", count), Toast.LENGTH_SHORT).show();
                         if (onRefresh != null) onRefresh.run();
                     });
                 });
@@ -3188,7 +3190,7 @@ public final class PhenotypeFlagManager {
         layout.setPadding(p, 0, p, (int) (8 * density));
 
         TextView tvTypeLabel = new TextView(activity);
-        tvTypeLabel.setText("Flag Data Type:");
+        tvTypeLabel.setText(MorpheStrings.t("Flag Data Type:"));
         tvTypeLabel.setTextSize(12);
         tvTypeLabel.setTextColor(theme.textSecondary);
         tvTypeLabel.setPadding(0, 0, 0, (int) (6 * density));
@@ -3204,7 +3206,7 @@ public final class PhenotypeFlagManager {
         String[] typeNames = new String[]{"Boolean", "Long", "Float", "String"};
 
         EditText etKey = new EditText(activity);
-        etKey.setHint("Flag ID (e.g. 45705305)");
+        etKey.setHint(MorpheStrings.t("Flag ID (e.g. 45705305)"));
         etKey.setTextSize(14);
         etKey.setTextColor(theme.textPrimary);
         etKey.setHintTextColor(theme.textSecondary);
@@ -3214,7 +3216,7 @@ public final class PhenotypeFlagManager {
 
         EditText etVal = new EditText(activity);
         etVal.setText("true");
-        etVal.setHint("Value (true / false)");
+        etVal.setHint(MorpheStrings.t("Value (true / false)"));
         etVal.setTextSize(14);
         etVal.setTextColor(theme.textPrimary);
         etVal.setHintTextColor(theme.textSecondary);
@@ -3231,16 +3233,16 @@ public final class PhenotypeFlagManager {
                 typeButtons[i].setTextColor(isSel ? theme.onPrimary : theme.textPrimary);
             }
             if (selectedType[0] == 0) {
-                etVal.setHint("true or false");
+                etVal.setHint(MorpheStrings.t("true or false"));
                 if (etVal.getText().toString().isEmpty() || etVal.getText().toString().equals("0")) etVal.setText("true");
             } else if (selectedType[0] == 1) {
-                etVal.setHint("Integer value (e.g. 2, 3)");
+                etVal.setHint(MorpheStrings.t("Integer value (e.g. 2, 3)"));
                 if (etVal.getText().toString().equals("true") || etVal.getText().toString().equals("false")) etVal.setText("1");
             } else if (selectedType[0] == 2) {
-                etVal.setHint("Decimal value (e.g. 1.5, 2.0)");
+                etVal.setHint(MorpheStrings.t("Decimal value (e.g. 1.5, 2.0)"));
                 if (etVal.getText().toString().equals("true") || etVal.getText().toString().equals("false")) etVal.setText("1.0");
             } else {
-                etVal.setHint("String value");
+                etVal.setHint(MorpheStrings.t("String value"));
             }
         };
 
@@ -3272,7 +3274,7 @@ public final class PhenotypeFlagManager {
         layout.addView(etKey);
         layout.addView(etVal);
 
-        Dialog dialog = createM3ActionDialog(activity, "Add Custom Flag", layout, "Save", () -> {
+        Dialog dialog = createM3ActionDialog(activity, MorpheStrings.t("Add Custom Flag"), layout, MorpheStrings.t("Save"), () -> {
             String k = etKey.getText().toString().trim();
             String v = etVal.getText().toString().trim();
             if (!k.isEmpty() && !v.isEmpty()) {
@@ -3303,7 +3305,7 @@ public final class PhenotypeFlagManager {
                 if ("45781251".equals(k) || "45531621".equals(k) || "45531625".equals(k)) {
                     GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                 }
-                Toast.makeText(activity, "✓ Saved custom flag (" + typeNames[selectedType[0]] + ")", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("✓ Saved custom flag (%s)", typeNames[selectedType[0]]), Toast.LENGTH_SHORT).show();
                 onRefresh.run();
             }
         });
@@ -3325,7 +3327,7 @@ public final class PhenotypeFlagManager {
                 : (currentVal instanceof Number) ? "Long (Integer)" : "String";
 
         TextView tvDesc = new TextView(activity);
-        tvDesc.setText("Editing " + typeDesc + " for:\n" + title);
+        tvDesc.setText(MorpheStrings.f("Editing %s for:\n%s", typeDesc, title));
         tvDesc.setTextSize(13);
         tvDesc.setTextColor(theme.textSecondary);
         tvDesc.setPadding(0, 0, 0, (int) (8 * density));
@@ -3341,7 +3343,7 @@ public final class PhenotypeFlagManager {
         etVal.setPadding(pad, pad, pad, pad);
         layout.addView(etVal);
 
-        Dialog dialog = createM3ActionDialog(activity, "Edit Flag Value", layout, "Save", () -> {
+        Dialog dialog = createM3ActionDialog(activity, MorpheStrings.t("Edit Flag Value"), layout, MorpheStrings.t("Save"), () -> {
             String v = etVal.getText().toString().trim();
             if (!v.isEmpty()) {
                 SharedPreferences.Editor ed = prefs.edit();
@@ -3370,7 +3372,7 @@ public final class PhenotypeFlagManager {
                 if ("45781251".equals(key) || "45531621".equals(key) || "45531625".equals(key)) {
                     GooglePhotosAccountAvatar.syncOneGoogleFlags(activity);
                 }
-                Toast.makeText(activity, "Updated " + title, Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, MorpheStrings.f("Updated %s", title), Toast.LENGTH_SHORT).show();
                 onRefresh.run();
             }
         });
@@ -3519,7 +3521,7 @@ public final class PhenotypeFlagManager {
         View btnClose = MorpheUiPrimitives.createHeaderIconButton(
                 activity,
                 new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CLOSE, theme.textSecondary),
-                density, theme, "Close", d::dismiss);
+                density, theme, MorpheStrings.t("Close"), d::dismiss);
         ((LinearLayout.LayoutParams) btnClose.getLayoutParams()).setMargins(0, 0, (int) (-8 * density), 0);
         header.addView(btnClose);
         root.addView(header);
@@ -3557,7 +3559,7 @@ public final class PhenotypeFlagManager {
         actions.setPadding(p, (int) (8 * density), p, (int) (18 * density));
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(13.5f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.primary);

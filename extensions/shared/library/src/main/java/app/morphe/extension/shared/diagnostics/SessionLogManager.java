@@ -1,5 +1,7 @@
 package app.morphe.extension.shared.diagnostics;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
@@ -842,8 +844,8 @@ public final class SessionLogManager {
                 scroll.addView(text);
                 app.morphe.extension.shared.settings.MorpheUiPrimitives.showStyledAlertDialog(
                     activity,
-                    new android.app.AlertDialog.Builder(activity).setTitle("Review diagnostics: technical device information remains")
-                        .setView(scroll).setNegativeButton("Cancel", null).setPositiveButton("Continue", (d, w) -> action.accept(preview)));
+                    new android.app.AlertDialog.Builder(activity).setTitle(MorpheStrings.t("Review diagnostics: technical device information remains"))
+                        .setView(scroll).setNegativeButton(MorpheStrings.t("Cancel"), null).setPositiveButton(MorpheStrings.t("Continue"), (d, w) -> action.accept(preview)));
             });
         });
     }
@@ -902,7 +904,7 @@ public final class SessionLogManager {
             return resultUri;
         } catch (Throwable t) {
             SafeLog.e(TAG, "Failed exporting session to file", t);
-            MAIN_HANDLER.post(() -> Toast.makeText(context, "Export failed: " + t.getMessage(), Toast.LENGTH_SHORT).show());
+            MAIN_HANDLER.post(() -> Toast.makeText(context, MorpheStrings.t("Export failed: ") + t.getMessage(), Toast.LENGTH_SHORT).show());
             return null;
         }
     }
@@ -945,7 +947,7 @@ public final class SessionLogManager {
                         }
                         activity.startActivity(Intent.createChooser(sendIntent, "Share Diagnostics Log"));
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Failed to share: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.t("Failed to share: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
             } catch (Throwable t) {
@@ -976,7 +978,7 @@ public final class SessionLogManager {
                         Toast.makeText(context, msg, Toast.LENGTH_LONG).show();
                     }
                 } catch (Throwable t) {
-                    Toast.makeText(context, "Failed to copy: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, MorpheStrings.t("Failed to copy: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
         });

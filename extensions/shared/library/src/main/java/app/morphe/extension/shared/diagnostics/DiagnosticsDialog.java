@@ -1,5 +1,7 @@
 package app.morphe.extension.shared.diagnostics;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -142,14 +144,14 @@ public final class DiagnosticsDialog {
         titleCol.setLayoutParams(titleLp);
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Diagnostics & Logs");
+        tvTitle.setText(MorpheStrings.t("Diagnostics & Logs"));
         tvTitle.setTextSize(17.5f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         titleCol.addView(tvTitle);
 
         TextView tvSub = new TextView(activity);
-        tvSub.setText("Inspection & Session Analyzer");
+        tvSub.setText(MorpheStrings.t("Inspection & Session Analyzer"));
         tvSub.setTextSize(11.5f);
         tvSub.setTextColor(theme.textSecondary);
         titleCol.addView(tvSub);
@@ -178,7 +180,7 @@ public final class DiagnosticsDialog {
         sessionCard.setLayoutParams(scLp);
 
         TextView tvSessionLabel = new TextView(activity);
-        tvSessionLabel.setText("Active Log Session");
+        tvSessionLabel.setText(MorpheStrings.t("Active Log Session"));
         tvSessionLabel.setTextSize(11.5f);
         tvSessionLabel.setTypeface(null, Typeface.BOLD);
         tvSessionLabel.setTextColor(theme.primary);
@@ -197,7 +199,7 @@ public final class DiagnosticsDialog {
         sessionSelectorBox.setLayoutParams(ssbLp);
 
         TextView tvSelectedSession = new TextView(activity);
-        tvSelectedSession.setText("Select session...");
+        tvSelectedSession.setText(MorpheStrings.t("Select session..."));
         tvSelectedSession.setTextSize(13f);
         tvSelectedSession.setTypeface(null, Typeface.BOLD);
         tvSelectedSession.setTextColor(theme.textPrimary);
@@ -258,7 +260,7 @@ public final class DiagnosticsDialog {
         inputWrapper.addView(ivSearchIcon);
 
         EditText etSearch = new EditText(activity);
-        etSearch.setHint("Search logs (e.g. backup, album, toolkit, exception)...");
+        etSearch.setHint(MorpheStrings.t("Search logs (e.g. backup, album, toolkit, exception)..."));
         etSearch.setTextSize(13.5f);
         etSearch.setTextColor(theme.textPrimary);
         etSearch.setHintTextColor(theme.textSecondary);
@@ -406,7 +408,7 @@ public final class DiagnosticsDialog {
         btnExport.addView(ivExport);
 
         TextView tvExport = new TextView(activity);
-        tvExport.setText("Export File");
+        tvExport.setText(MorpheStrings.t("Export File"));
         tvExport.setTextSize(13f);
         tvExport.setTypeface(null, Typeface.BOLD);
         tvExport.setTextColor(theme.onPrimary);
@@ -432,7 +434,7 @@ public final class DiagnosticsDialog {
         btnCopy.addView(ivCopy);
 
         TextView tvCopy = new TextView(activity);
-        tvCopy.setText("Copy (GitHub)");
+        tvCopy.setText(MorpheStrings.t("Copy (GitHub)"));
         tvCopy.setTextSize(12.5f);
         tvCopy.setTypeface(null, Typeface.BOLD);
         tvCopy.setTextColor(theme.primary);
@@ -488,7 +490,7 @@ public final class DiagnosticsDialog {
 
         Runnable loadLogs = () -> {
             if (activeSession[0] == null) {
-                tvLogs.setText("No log session selected.");
+                tvLogs.setText(MorpheStrings.t("No log session selected."));
                 return;
             }
             final String q = etSearch.getText().toString();
@@ -508,8 +510,8 @@ public final class DiagnosticsDialog {
             sessions.clear();
             sessions.addAll(SessionLogManager.getAllSessions());
             if (sessions.isEmpty()) {
-                tvSelectedSession.setText("No sessions found");
-                tvLogs.setText("No sessions found yet.");
+                tvSelectedSession.setText(MorpheStrings.t("No sessions found"));
+                tvLogs.setText(MorpheStrings.t("No sessions found yet."));
                 return;
             }
 
@@ -701,14 +703,14 @@ public final class DiagnosticsDialog {
         LinearLayout titleCol = new LinearLayout(activity);
         titleCol.setOrientation(LinearLayout.VERTICAL);
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Log Sessions");
+        tvTitle.setText(MorpheStrings.t("Log Sessions"));
         tvTitle.setTextSize(16.5f);
         tvTitle.setTextColor(theme.textPrimary);
         tvTitle.setTypeface(null, Typeface.BOLD);
         titleCol.addView(tvTitle);
 
         TextView tvSub = new TextView(activity);
-        tvSub.setText("Select a session to inspect");
+        tvSub.setText(MorpheStrings.t("Select a session to inspect"));
         tvSub.setTextSize(11.5f);
         tvSub.setTextColor(theme.textSecondary);
         titleCol.addView(tvSub);
@@ -836,14 +838,14 @@ public final class DiagnosticsDialog {
         }
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Clear Old Sessions?");
+        tvTitle.setText(MorpheStrings.t("Clear Old Sessions?"));
         tvTitle.setTextSize(18.5f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         root.addView(tvTitle);
 
         TextView tvMsg = new TextView(activity);
-        tvMsg.setText("This will delete all previous session logs. The active session log will be kept.");
+        tvMsg.setText(MorpheStrings.t("This will delete all previous session logs. The active session log will be kept."));
         tvMsg.setTextSize(14f);
         tvMsg.setTextColor(theme.textSecondary);
         LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
@@ -860,7 +862,7 @@ public final class DiagnosticsDialog {
         int padV = (int) (10 * density);
 
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(14f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.primary);
@@ -876,7 +878,7 @@ public final class DiagnosticsDialog {
         actions.addView(btnCancel, cancelLp);
 
         TextView btnClearConfirm = new TextView(activity);
-        btnClearConfirm.setText("Clear");
+        btnClearConfirm.setText(MorpheStrings.t("Clear"));
         btnClearConfirm.setTextSize(14f);
         btnClearConfirm.setTypeface(null, Typeface.BOLD);
         btnClearConfirm.setTextColor(theme.onPrimary);
@@ -888,7 +890,7 @@ public final class DiagnosticsDialog {
         btnClearConfirm.setOnClickListener(v -> {
             d.dismiss();
             if (onConfirm != null) onConfirm.run();
-            Toast.makeText(activity, "Cleared previous sessions", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, MorpheStrings.t("Cleared previous sessions"), Toast.LENGTH_SHORT).show();
         });
         actions.addView(btnClearConfirm, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -917,7 +919,7 @@ public final class DiagnosticsDialog {
         } else if (session != null && session.isCurrent && SessionLogManager.didLastSessionCrash()) {
             banner.setVisibility(View.VISIBLE);
             String summary = SessionLogManager.getLastCrashSummary();
-            bannerText.setText("🚨 " + (summary != null && !summary.isEmpty() ? summary : "Previous session crashed"));
+            bannerText.setText("🚨 " + (summary != null && !summary.isEmpty() ? summary : MorpheStrings.t("Previous session crashed")));
         } else {
             banner.setVisibility(View.GONE);
         }
@@ -948,14 +950,14 @@ public final class DiagnosticsDialog {
         String filterDesc = SessionLogManager.getFilterDescription(levelFilter, filterQuery);
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText(isFiltered ? "Export Filtered Log" : "Export Log File");
+        tvTitle.setText(isFiltered ? MorpheStrings.t("Export Filtered Log") : MorpheStrings.t("Export Log File"));
         tvTitle.setTextSize(18.5f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         root.addView(tvTitle);
 
         TextView tvSub = new TextView(activity);
-        tvSub.setText(isFiltered ? "Active Filter: [" + filterDesc + "]\nSelect format to save into Downloads/Morphe/:" : "Select file format to save into Downloads/Morphe/:");
+        tvSub.setText(isFiltered ? "Active Filter: [" + filterDesc + "]\nSelect format to save into Downloads/Morphe/:" : MorpheStrings.t("Select file format to save into Downloads/Morphe/:"));
         tvSub.setTextSize(13f);
         tvSub.setTextColor(theme.textSecondary);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
@@ -1002,7 +1004,7 @@ public final class DiagnosticsDialog {
 
         // Cancel
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(14f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.primary);
@@ -1054,14 +1056,14 @@ public final class DiagnosticsDialog {
         String filterDesc = SessionLogManager.getFilterDescription(levelFilter, filterQuery);
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText(isFiltered ? "Share Filtered Log" : "Share Diagnostics");
+        tvTitle.setText(isFiltered ? MorpheStrings.t("Share Filtered Log") : MorpheStrings.t("Share Diagnostics"));
         tvTitle.setTextSize(18.5f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         tvTitle.setTextColor(theme.textPrimary);
         root.addView(tvTitle);
 
         TextView tvSub = new TextView(activity);
-        tvSub.setText(isFiltered ? "Active Filter: [" + filterDesc + "]\nSelect how to share:" : "Select how to share this session:");
+        tvSub.setText(isFiltered ? "Active Filter: [" + filterDesc + "]\nSelect how to share:" : MorpheStrings.t("Select how to share this session:"));
         tvSub.setTextSize(13f);
         tvSub.setTextColor(theme.textSecondary);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
@@ -1108,7 +1110,7 @@ public final class DiagnosticsDialog {
 
         // Cancel
         TextView btnCancel = new TextView(activity);
-        btnCancel.setText("Cancel");
+        btnCancel.setText(MorpheStrings.t("Cancel"));
         btnCancel.setTextSize(14f);
         btnCancel.setTypeface(null, Typeface.BOLD);
         btnCancel.setTextColor(theme.primary);

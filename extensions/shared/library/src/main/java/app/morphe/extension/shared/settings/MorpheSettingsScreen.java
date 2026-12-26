@@ -38,6 +38,7 @@ import java.util.concurrent.Executors;
 import app.morphe.extension.gphotos.usbscanner.UsbScannerActivity;
 import app.morphe.extension.gphotos.usbscanner.UsbScannerConfig;
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.MorpheStrings;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.DiagnosticsDialog;
 import app.morphe.extension.shared.patches.DeviceSpoofHelper;
@@ -67,7 +68,7 @@ import app.morphe.extension.shared.patches.toolkit.ToolkitBindings;
 public final class MorpheSettingsScreen {
 
     private static final String MORPHE_VERSION = "v" + Utils.getPatchesReleaseVersion();
-    private static final String GITHUB_URL = "https://github.com/Akash-Sriram/morphe-google-photos";
+    private static final String GITHUB_URL = "https://github.com/ferhadnecef/morphe-google-photos";
     private static final ExecutorService STATS_EXEC = Executors.newSingleThreadExecutor();
 
     private MorpheSettingsScreen() {}
@@ -80,7 +81,7 @@ public final class MorpheSettingsScreen {
                 showInternal(activity);
             } catch (Throwable t) {
                 Logger.printException(() -> "Error showing MorpheSettingsScreen", t);
-                Toast.makeText(activity, "Error opening Morphe Settings: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, MorpheStrings.t("Error opening Morphe Settings: ") + t.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -130,7 +131,7 @@ public final class MorpheSettingsScreen {
             backDrawable = new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_ARROW_BACK, theme.textPrimary);
         }
         View btnBack = MorpheUiPrimitives.createHeaderIconButton(
-                activity, backDrawable, density, theme, "Navigate back", () -> {
+                activity, backDrawable, density, theme, MorpheStrings.t("Navigate back"), () -> {
                     if (onBack != null) onBack.run();
                 });
         ((LinearLayout.LayoutParams) btnBack.getLayoutParams()).setMargins((int) (-8 * density), 0, (int) (4 * density), 0);
@@ -148,7 +149,7 @@ public final class MorpheSettingsScreen {
         titleCol.addView(tvTitle);
 
         TextView tvVer = new TextView(activity);
-        tvVer.setText(MORPHE_VERSION + " • Control Hub");
+        tvVer.setText(MORPHE_VERSION + " • " + MorpheStrings.t("Control Hub"));
         tvVer.setTextSize(12f);
         tvVer.setTextColor(theme.textSecondary);
         titleCol.addView(tvVer);
@@ -211,7 +212,7 @@ public final class MorpheSettingsScreen {
         searchWrap.addView(ivSearch);
 
         EditText etSearch = new EditText(activity);
-        etSearch.setHint("Search settings, backup, flags, logs...");
+        etSearch.setHint(MorpheStrings.t("Search settings, backup, flags, logs..."));
         etSearch.setHintTextColor(theme.textTertiary);
         etSearch.setTextColor(theme.textPrimary);
         etSearch.setTextSize(14f);
@@ -224,7 +225,7 @@ public final class MorpheSettingsScreen {
         View btnClearSearch = MorpheUiPrimitives.createHeaderIconButton(
                 activity,
                 new MaterialVectorDrawable(MaterialVectorDrawable.TYPE_CLOSE, theme.textSecondary),
-                density, theme, "Clear search", () -> etSearch.setText(""));
+                density, theme, MorpheStrings.t("Clear search"), () -> etSearch.setText(""));
         btnClearSearch.setVisibility(View.GONE);
         searchWrap.addView(btnClearSearch);
 
@@ -356,12 +357,12 @@ public final class MorpheSettingsScreen {
         boolean hasTimelineFilter = PhotosTimelineFilter.isPatchIncluded();
         boolean hasUsbScanner = UsbScannerConfig.isPatchIncluded();
         if (hasBackupSpoof || hasDcimControl || hasPhotosOnly || hasTimelineFilter || hasUsbScanner) {
-            SectionHolder secMedia = addSection(content, activity, density, theme, "Media & Backup");
+            SectionHolder secMedia = addSection(content, activity, density, theme, MorpheStrings.t("Media & Backup"));
 
             if (hasBackupSpoof) {
                 SettingRowView rowBackup = createPreferenceRow(activity, density, theme,
                         "quantum_gm_ic_backup_vd_theme_24", MaterialVectorDrawable.TYPE_CLOUD,
-                        "Backup Storage Profile",
+                        MorpheStrings.t("Backup Storage Profile"),
                         DeviceSpoofHelper.getProfileDisplayName(),
                         theme.primary,
                         () -> showBackupProfileDialog(activity, refreshStateRef[0], theme));
@@ -373,17 +374,17 @@ public final class MorpheSettingsScreen {
                 boolean dcimDecoupled = LocalCreationDownloader.isDcimDecouplingEnabled();
                 SettingRowView rowDcimDecouple = createSwitchRow(activity, density, theme,
                         "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
-                        "Decouple DCIM folders",
+                        MorpheStrings.t("Decouple DCIM folders"),
                         dcimDecoupled
-                                ? "ON — Subfolders under DCIM (e.g. bursts) back up separately"
-                                : "OFF — Subfolders under DCIM inherit Camera backup",
+                                ? MorpheStrings.t("ON — Subfolders under DCIM (e.g. bursts) back up separately")
+                                : MorpheStrings.t("OFF — Subfolders under DCIM inherit Camera backup"),
                         dcimDecoupled,
                         (buttonView, isChecked) -> {
                             LocalCreationDownloader.setDcimDecouplingEnabled(activity, isChecked);
                             if (refreshStateRef[0] != null) refreshStateRef[0].run();
                             Toast.makeText(activity, isChecked
-                                            ? "DCIM folder decoupling: ON"
-                                            : "DCIM folder decoupling: OFF",
+                                            ? MorpheStrings.t("DCIM folder decoupling: ON")
+                                            : MorpheStrings.t("DCIM folder decoupling: OFF"),
                                     Toast.LENGTH_SHORT).show();
                         });
                 tvDcimDecouplingSubRef[0] = rowDcimDecouple.subtitle;
@@ -393,17 +394,17 @@ public final class MorpheSettingsScreen {
             if (hasPhotosOnly) {
                 SettingRowView rowPhotosOnly = createSwitchRow(activity, density, theme,
                         "quantum_gm_ic_image_vd_theme_24", MaterialVectorDrawable.TYPE_PHOTO,
-                        "Upload photos only",
+                        MorpheStrings.t("Upload photos only"),
                         PhotosOnlyBackupFilter.isEnabled()
-                                ? "ON — Automatic backup skips videos"
-                                : "OFF — Photos and videos back up normally",
+                                ? MorpheStrings.t("ON — Automatic backup skips videos")
+                                : MorpheStrings.t("OFF — Photos and videos back up normally"),
                         PhotosOnlyBackupFilter.isEnabled(),
                         (buttonView, isChecked) -> {
                             PhotosOnlyBackupFilter.setEnabled(activity, isChecked);
                             if (refreshStateRef[0] != null) refreshStateRef[0].run();
                             Toast.makeText(activity, isChecked
-                                            ? "Upload photos only: ON"
-                                            : "Upload photos only: OFF",
+                                            ? MorpheStrings.t("Upload photos only: ON")
+                                            : MorpheStrings.t("Upload photos only: OFF"),
                                     Toast.LENGTH_SHORT).show();
                         });
                 tvPhotosOnlySubRef[0] = rowPhotosOnly.subtitle;
@@ -413,7 +414,7 @@ public final class MorpheSettingsScreen {
             if (hasTimelineFilter) {
                 SettingRowView rowTimeline = createPreferenceRow(activity, density, theme,
                         "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
-                        "Customize timeline folders",
+                        MorpheStrings.t("Customize timeline folders"),
                         PhotosTimelineFilter.getModeSummary(),
                         theme.primary,
                         () -> PhotosTimelineFilter.showFolderPickerDialog(activity, theme));
@@ -423,8 +424,8 @@ public final class MorpheSettingsScreen {
             if (hasUsbScanner) {
                 addRowToSection(secMedia, createPreferenceRow(activity, density, theme,
                                 "quantum_gm_ic_folder_vd_theme_24", MaterialVectorDrawable.TYPE_FOLDER,
-                                "USB & External Storage Scanner",
-                                "Index USB OTG drives, SD cards & SAF folders (also lifts >200MB backup cap)",
+                                MorpheStrings.t("USB & External Storage Scanner"),
+                                MorpheStrings.t("Index USB OTG drives, SD cards & SAF folders (also lifts >200MB backup cap)"),
                                 theme.primary,
                                 () -> activity.startActivity(new Intent(activity, UsbScannerActivity.class))),
                         "usb otg external storage saf scanner 200mb limit pendrive sdcard");
@@ -437,15 +438,15 @@ public final class MorpheSettingsScreen {
         // ─────────────────────────────────────────────────────────────────────
         boolean hasFloatingBar = FloatingTabBarHelper.isPatchIncluded();
         boolean hasFlagManager = PhenotypeFlagManager.isPatchIncluded();
-        SectionHolder secInterface = addSection(content, activity, density, theme, "Interface & Experiments");
+        SectionHolder secInterface = addSection(content, activity, density, theme, MorpheStrings.t("Interface & Experiments"));
 
         boolean m3Enabled = MorpheUiPrimitives.isPhotosM3ThemeEnabled(activity);
         SettingRowView rowTheme = createSwitchRow(activity, density, theme,
                 "quantum_gm_ic_palette_vd_theme_24", MaterialVectorDrawable.TYPE_PRESETS,
-                "Dynamic Material You Theme",
+                MorpheStrings.t("Dynamic Material You Theme"),
                 m3Enabled
-                        ? "ON — Match Google Photos Material 3 colors"
-                        : "OFF — Use Morphe OLED Dark / Light palette",
+                        ? MorpheStrings.t("ON — Match Google Photos Material 3 colors")
+                        : MorpheStrings.t("OFF — Use Morphe OLED Dark / Light palette"),
                 m3Enabled,
                 (buttonView, isChecked) -> {
                     MorpheUiPrimitives.setPhotosM3ThemeEnabled(activity, isChecked);
@@ -457,7 +458,7 @@ public final class MorpheSettingsScreen {
         if (hasFloatingBar) {
             SettingRowView rowFloating = createPreferenceRow(activity, density, theme,
                     "quantum_gm_ic_dock_to_bottom_vd_theme_24", MaterialVectorDrawable.TYPE_PRESETS,
-                    "Floating Menu Bar Style",
+                    MorpheStrings.t("Floating Menu Bar Style"),
                     FloatingTabBarHelper.getModeDisplayName(activity),
                     theme.primary,
                     () -> showFloatingBarModeDialog(activity, refreshStateRef[0], theme));
@@ -468,8 +469,8 @@ public final class MorpheSettingsScreen {
         if (hasFlagManager) {
             SettingRowView rowFlags = createPreferenceRow(activity, density, theme,
                     "quantum_gm_ic_tune_vd_theme_24", MaterialVectorDrawable.TYPE_TUNE,
-                    "In-App Flag Manager",
-                    "Search, filter, and override phenotype feature flags",
+                    MorpheStrings.t("In-App Flag Manager"),
+                    MorpheStrings.t("Search, filter, and override phenotype feature flags"),
                     theme.primary,
                     () -> PhenotypeFlagManager.showFlagManagerDialog(activity));
             tvFlagsSubRef[0] = rowFlags.subtitle;
@@ -477,16 +478,16 @@ public final class MorpheSettingsScreen {
 
             addRowToSection(secInterface, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_auto_awesome_vd_theme_24", MaterialVectorDrawable.TYPE_PRESETS,
-                            "Curated Flag Presets",
-                            "One-tap Ultra Pixel, Modern UI, and Editor bundles",
+                            MorpheStrings.t("Curated Flag Presets"),
+                            MorpheStrings.t("One-tap Ultra Pixel, Modern UI, and Editor bundles"),
                             theme.primary,
                             () -> PhenotypeFlagManager.showCuratedPresetsDialog(activity, refreshStateRef[0])),
                     "presets ultra pixel modern ui curated");
 
             addRowToSection(secInterface, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_restore_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
-                            "Reset All Flag Overrides",
-                            "Clear custom phenotype flags and restore stock defaults",
+                            MorpheStrings.t("Reset All Flag Overrides"),
+                            MorpheStrings.t("Clear custom phenotype flags and restore stock defaults"),
                             MorpheUiPrimitives.dangerFg(theme),
                             () -> showResetFlagsDialog(activity, refreshStateRef[0], theme)),
                     "reset clear flags restore defaults");
@@ -494,23 +495,23 @@ public final class MorpheSettingsScreen {
         sections.add(secInterface);
 
         if (SharePrivacyHook.isPatchIncluded()) {
-            SectionHolder secPrivacy = addSection(content, activity, density, theme, "Privacy & Clean Share");
+            SectionHolder secPrivacy = addSection(content, activity, density, theme, MorpheStrings.t("Privacy & Clean Share"));
 
             boolean linkSanOn = SharePrivacyHook.isLinkSanitizerEnabled(activity);
             final TextView[] tvLinkSubRef = new TextView[1];
             SettingRowView rowLinkSan = createSwitchRow(activity, density, theme,
                     "quantum_gm_ic_link_vd_theme_24", MaterialVectorDrawable.TYPE_SHIELD,
-                    "Strip tracking link params",
+                    MorpheStrings.t("Strip tracking link params"),
                     linkSanOn
-                            ? "ON — Removes utm_*, fbclid, gclid, si, igsh from shared URLs"
-                            : "OFF — Shared links are left untouched",
+                            ? MorpheStrings.t("ON — Removes utm_*, fbclid, gclid, si, igsh from shared URLs")
+                            : MorpheStrings.t("OFF — Shared links are left untouched"),
                     linkSanOn,
                     (buttonView, isChecked) -> {
                         SharePrivacyHook.setLinkSanitizerEnabled(activity, isChecked);
                         if (tvLinkSubRef[0] != null) {
                             tvLinkSubRef[0].setText(isChecked
-                                    ? "ON — Removes utm_*, fbclid, gclid, si, igsh from shared URLs"
-                                    : "OFF — Shared links are left untouched");
+                                    ? MorpheStrings.t("ON — Removes utm_*, fbclid, gclid, si, igsh from shared URLs")
+                                    : MorpheStrings.t("OFF — Shared links are left untouched"));
                         }
                     });
             tvLinkSubRef[0] = rowLinkSan.subtitle;
@@ -520,17 +521,17 @@ public final class MorpheSettingsScreen {
             final TextView[] tvExifSubRef = new TextView[1];
             SettingRowView rowCleanExif = createSwitchRow(activity, density, theme,
                     "quantum_gm_ic_visibility_off_vd_theme_24", MaterialVectorDrawable.TYPE_SHIELD,
-                    "Clean Share EXIF & GPS",
+                    MorpheStrings.t("Clean Share EXIF & GPS"),
                     cleanExifOn
-                            ? "ON — Strips GPS, camera EXIF, XMP, IPTC & Motion trailers on JPEG share"
-                            : "OFF — Original photo metadata is shared untouched",
+                            ? MorpheStrings.t("ON — Strips GPS, camera EXIF, XMP, IPTC & Motion trailers on JPEG share")
+                            : MorpheStrings.t("OFF — Original photo metadata is shared untouched"),
                     cleanExifOn,
                     (buttonView, isChecked) -> {
                         SharePrivacyHook.setCleanShareExifEnabled(activity, isChecked);
                         if (tvExifSubRef[0] != null) {
                             tvExifSubRef[0].setText(isChecked
-                                    ? "ON — Strips GPS, camera EXIF, XMP, IPTC & Motion trailers on JPEG share"
-                                    : "OFF — Original photo metadata is shared untouched");
+                                    ? MorpheStrings.t("ON — Strips GPS, camera EXIF, XMP, IPTC & Motion trailers on JPEG share")
+                                    : MorpheStrings.t("OFF — Original photo metadata is shared untouched"));
                         }
                     });
             tvExifSubRef[0] = rowCleanExif.subtitle;
@@ -540,18 +541,18 @@ public final class MorpheSettingsScreen {
             final TextView[] tvShieldSubRef = new TextView[1];
             SettingRowView rowShield = createSwitchRow(activity, density, theme,
                     "quantum_gm_ic_lock_vd_theme_24", MaterialVectorDrawable.TYPE_SHIELD,
-                    "Recents privacy shield (FLAG_SECURE)",
+                    MorpheStrings.t("Recents privacy shield (FLAG_SECURE)"),
                     shieldOn
-                            ? "ON — Blurs/hides Photos preview in Recents & screenshots"
-                            : "OFF — System Recents thumbnail is visible",
+                            ? MorpheStrings.t("ON — Blurs/hides Photos preview in Recents & screenshots")
+                            : MorpheStrings.t("OFF — System Recents thumbnail is visible"),
                     shieldOn,
                     (buttonView, isChecked) -> {
                         PrivacyShieldHelper.setRecentsShieldEnabled(activity, isChecked);
                         PrivacyShieldHelper.syncWindowShield(activity);
                         if (tvShieldSubRef[0] != null) {
                             tvShieldSubRef[0].setText(isChecked
-                                    ? "ON — Blurs/hides Photos preview in Recents & screenshots"
-                                    : "OFF — System Recents thumbnail is visible");
+                                    ? MorpheStrings.t("ON — Blurs/hides Photos preview in Recents & screenshots")
+                                    : MorpheStrings.t("OFF — System Recents thumbnail is visible"));
                         }
                     });
             tvShieldSubRef[0] = rowShield.subtitle;
@@ -561,17 +562,17 @@ public final class MorpheSettingsScreen {
             final TextView[] tvAppLockSubRef = new TextView[1];
             SettingRowView rowAppLock = createSwitchRow(activity, density, theme,
                     "quantum_gm_ic_fingerprint_vd_theme_24", MaterialVectorDrawable.TYPE_SHIELD,
-                    "Biometric app lock",
+                    MorpheStrings.t("Biometric app lock"),
                     appLockOn
-                            ? "ON — Requires strong biometrics/PIN when opening Photos"
-                            : "OFF — Photos opens directly without extra lock",
+                            ? MorpheStrings.t("ON — Requires strong biometrics/PIN when opening Photos")
+                            : MorpheStrings.t("OFF — Photos opens directly without extra lock"),
                     appLockOn,
                     (buttonView, isChecked) -> {
                         PrivacyShieldHelper.setAppLockEnabled(activity, isChecked);
                         if (tvAppLockSubRef[0] != null) {
                             tvAppLockSubRef[0].setText(isChecked
-                                    ? "ON — Requires strong biometrics/PIN when opening Photos"
-                                    : "OFF — Photos opens directly without extra lock");
+                                    ? MorpheStrings.t("ON — Requires strong biometrics/PIN when opening Photos")
+                                    : MorpheStrings.t("OFF — Photos opens directly without extra lock"));
                         }
                     });
             tvAppLockSubRef[0] = rowAppLock.subtitle;
@@ -583,13 +584,13 @@ public final class MorpheSettingsScreen {
         // ─────────────────────────────────────────────────────────────────────
         // Section C: AI, Diagnostics & Cache
         // ─────────────────────────────────────────────────────────────────────
-        SectionHolder secAdvanced = addSection(content, activity, density, theme, "AI, Diagnostics & Cache");
+        SectionHolder secAdvanced = addSection(content, activity, density, theme, MorpheStrings.t("AI, Diagnostics & Cache"));
 
         if (PhotosModelSeeder.isPatchIncluded()) {
             addRowToSection(secAdvanced, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_cloud_download_vd_theme_24", MaterialVectorDrawable.TYPE_DOWNLOAD,
-                            "AI & ML Model Manager",
-                            "Inspect and seed Gemini Nano, Magic Eraser, and segmentation assets",
+                            MorpheStrings.t("AI & ML Model Manager"),
+                            MorpheStrings.t("Inspect and seed Gemini Nano, Magic Eraser, and segmentation assets"),
                             theme.primary,
                             () -> PhotosModelSeeder.showModelManagerDialog(activity)),
                     "ai ml model manager gemini nano magic eraser seed");
@@ -597,8 +598,8 @@ public final class MorpheSettingsScreen {
 
         addRowToSection(secAdvanced, createPreferenceRow(activity, density, theme,
                         "quantum_gm_ic_notes_vd_theme_24", MaterialVectorDrawable.TYPE_LOGS,
-                        "Diagnostics & Session Logs",
-                        "Live logcat stream, phenotype inspector, and bug report export",
+                        MorpheStrings.t("Diagnostics & Session Logs"),
+                        MorpheStrings.t("Live logcat stream, phenotype inspector, and bug report export"),
                         theme.primary,
                         () -> DiagnosticsDialog.show(activity)),
                 "diagnostics logs logcat dump system debug");
@@ -606,11 +607,11 @@ public final class MorpheSettingsScreen {
         if (toolkitIncluded) {
             addRowToSection(secAdvanced, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_delete_vd_theme_24", MaterialVectorDrawable.TYPE_DELETE,
-                            "Storage & Cache Cleaner",
-                            "Purge toolkit thumbnail memory cache and temporary export artifacts",
+                            MorpheStrings.t("Storage & Cache Cleaner"),
+                            MorpheStrings.t("Purge toolkit thumbnail memory cache and temporary export artifacts"),
                             theme.primary, () -> {
                                 NativeToolkitDialog.clearCache();
-                                Toast.makeText(activity, "Morphe: Thumbnail and temporary cache cleared", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(activity, MorpheStrings.t("Morphe: Thumbnail and temporary cache cleared"), Toast.LENGTH_SHORT).show();
                             }),
                     "cache cleaner thumbnail purge temporary");
         }
@@ -618,16 +619,16 @@ public final class MorpheSettingsScreen {
         if (LocalCreationDownloader.isPatchIncluded()) {
             addRowToSection(secAdvanced, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_auto_awesome_mosaic_vd_theme_24", MaterialVectorDrawable.TYPE_SYNC,
-                            "Reset MFY Creations Save Status",
-                            "Restore Made-For-You cards in Create tab without deleting files",
+                            MorpheStrings.t("Reset MFY Creations Save Status"),
+                            MorpheStrings.t("Restore Made-For-You cards in Create tab without deleting files"),
                             theme.primary,
                             () -> showClearMfyDialog(activity)),
                     "mfy made for you creations reset registry");
 
             addRowToSection(secAdvanced, createPreferenceRow(activity, density, theme,
                             "quantum_gm_ic_history_vd_theme_24", MaterialVectorDrawable.TYPE_RESTART,
-                            "Reset Story Creations Save Status",
-                            "Restore download buttons on Memories and Story highlights",
+                            MorpheStrings.t("Reset Story Creations Save Status"),
+                            MorpheStrings.t("Restore download buttons on Memories and Story highlights"),
                             theme.primary,
                             () -> showClearStoryDialog(activity)),
                     "story memories creations reset registry");
@@ -637,24 +638,24 @@ public final class MorpheSettingsScreen {
         // ─────────────────────────────────────────────────────────────────────
         // Section E: About
         // ─────────────────────────────────────────────────────────────────────
-        SectionHolder secAbout = addSection(content, activity, density, theme, "About");
+        SectionHolder secAbout = addSection(content, activity, density, theme, MorpheStrings.t("About"));
 
         addRowToSection(secAbout, createPreferenceRow(activity, density, theme,
                         "quantum_gm_ic_info_vd_theme_24", MaterialVectorDrawable.TYPE_TAG,
-                        "Morphe for Google Photos",
+                        MorpheStrings.t("Morphe for Google Photos"),
                         MORPHE_VERSION + " • Open source enhancements suite",
                         theme.primary, null),
                 "about version morphe build");
 
         addRowToSection(secAbout, createPreferenceRow(activity, density, theme,
                         "quantum_gm_ic_open_in_new_vd_theme_24", MaterialVectorDrawable.TYPE_SHARE,
-                        "GitHub Repository",
-                        "Source code, release notes, and issue tracker",
+                        MorpheStrings.t("GitHub Repository"),
+                        MorpheStrings.t("Source code, release notes, and issue tracker"),
                         theme.primary, () -> {
                             try {
                                 activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)));
                             } catch (Throwable t) {
-                                Toast.makeText(activity, "Unable to open link: " + GITHUB_URL, Toast.LENGTH_SHORT).show();
+                                Toast.makeText(activity, MorpheStrings.t("Unable to open link: ") + GITHUB_URL, Toast.LENGTH_SHORT).show();
                             }
                         }),
                 "github source repository updates issues");
@@ -662,7 +663,7 @@ public final class MorpheSettingsScreen {
 
         // Empty search state
         TextView tvSearchEmpty = new TextView(activity);
-        tvSearchEmpty.setText("No settings matched your search.");
+        tvSearchEmpty.setText(MorpheStrings.t("No settings matched your search."));
         tvSearchEmpty.setTextSize(14f);
         tvSearchEmpty.setTextColor(theme.textSecondary);
         tvSearchEmpty.setGravity(Gravity.CENTER);
@@ -724,17 +725,17 @@ public final class MorpheSettingsScreen {
 
                 // Real free device space + export folder MediaStore totals
                 long freeBytes = StorageScanner.getAvailableDeviceBytes();
-                tvMetricFree.setText("Device Free\n" + StorageScanner.formatBytes(freeBytes));
+                tvMetricFree.setText(MorpheStrings.t("Device Free") + "\n" + StorageScanner.formatBytes(freeBytes));
                 if (localExportStats[0] >= 0L) {
-                    tvMetricExported.setText("Export Folder\n" + localExportStats[0] + " files • "
+                    tvMetricExported.setText(MorpheStrings.t("Export Folder") + "\n" + localExportStats[0] + " " + MorpheStrings.t("files • ")
                             + StorageScanner.formatBytes(localExportStats[1]));
                 } else {
-                    tvMetricExported.setText("Export Folder\nScanning...");
+                    tvMetricExported.setText(MorpheStrings.t("Export Folder") + "\n" + MorpheStrings.t("Scanning..."));
                 }
 
                 // Hero card live state (shows CTA only when export is active/paused)
                 if (isRunning) {
-                    tvHeroTitle.setText("Export Active • " + snap.doneCount + " / " + snap.totalCount);
+                    tvHeroTitle.setText(MorpheStrings.t("Export Active • ") + snap.doneCount + " / " + snap.totalCount);
                     String speedStr = snap.speedMBs >= 0.1 ? String.format(Locale.US, " • %.1f MB/s", snap.speedMBs) : "";
                     String etaStr = MediaExportEngine.formatEta(snap.etaSeconds);
                     tvHeroSub.setText(MediaExportEngine.formatBytes(snap.downloadedBytes) + " / "
@@ -744,7 +745,7 @@ public final class MorpheSettingsScreen {
                     heroProgress.setProgress((int) Math.min(1000L,
                             (snap.downloadedBytes * 1000L) / Math.max(1L, snap.totalEstimatedBytes)));
                     btnHeroAction.setVisibility(View.VISIBLE);
-                    btnHeroAction.setText("Pause");
+                    btnHeroAction.setText(MorpheStrings.t("Pause"));
                     btnHeroAction.setTextColor(theme.onPrimaryContainer);
                     btnHeroAction.setBackground(MorpheUiPrimitives.ripplePillDrawable(
                             theme.primaryContainer, 0x225AE3CF, theme.cardBorderActive, (int) Math.max(1, density), 12 * density));
@@ -753,14 +754,14 @@ public final class MorpheSettingsScreen {
                         refreshStateRef[0].run();
                     });
                 } else if (isPaused) {
-                    tvHeroTitle.setText("Export Paused • " + snap.doneCount + " / " + snap.totalCount);
-                    tvHeroSub.setText(remaining + " item(s) waiting • "
-                            + MediaExportEngine.formatBytes(snap.downloadedBytes) + " saved so far");
+                    tvHeroTitle.setText(MorpheStrings.t("Export Paused • ") + snap.doneCount + " / " + snap.totalCount);
+                    tvHeroSub.setText(remaining + " " + MorpheStrings.t("item(s) waiting • ")
+                            + MediaExportEngine.formatBytes(snap.downloadedBytes) + MorpheStrings.t(" saved so far"));
                     heroProgress.setVisibility(View.VISIBLE);
                     heroProgress.setProgress((int) Math.min(1000L,
                             (snap.downloadedBytes * 1000L) / Math.max(1L, snap.totalEstimatedBytes)));
                     btnHeroAction.setVisibility(View.VISIBLE);
-                    btnHeroAction.setText("Resume");
+                    btnHeroAction.setText(MorpheStrings.t("Resume"));
                     btnHeroAction.setTextColor(theme.onPrimary);
                     btnHeroAction.setBackground(MorpheUiPrimitives.ripplePillDrawable(
                             theme.primary, 0x22FFFFFF, theme.primary, 0, 12 * density));
@@ -769,10 +770,10 @@ public final class MorpheSettingsScreen {
                         refreshStateRef[0].run();
                     });
                 } else {
-                    tvHeroTitle.setText("Device Ready for Batch Export");
+                    tvHeroTitle.setText(MorpheStrings.t("Device Ready for Batch Export"));
                     long safeCap = Math.max(0L, freeBytes - app.morphe.extension.shared.patches.toolkit.ToolkitBatchPlanner.DEFAULT_RESERVE_BYTES);
                     tvHeroSub.setText(StorageScanner.formatBytes(safeCap)
-                            + " safe batch headroom (keeps 5 GB free reserve)");
+                            + MorpheStrings.t(" safe batch headroom (keeps 5 GB free reserve)"));
                     heroProgress.setVisibility(View.GONE);
                     btnHeroAction.setVisibility(View.GONE);
                 }
@@ -782,13 +783,13 @@ public final class MorpheSettingsScreen {
             if (tvBackupSubRef[0] != null) tvBackupSubRef[0].setText(DeviceSpoofHelper.getProfileDisplayName());
             if (tvDcimDecouplingSubRef[0] != null) {
                 tvDcimDecouplingSubRef[0].setText(LocalCreationDownloader.isDcimDecouplingEnabled()
-                        ? "ON — Subfolders under DCIM (e.g. bursts) back up separately"
-                        : "OFF — Subfolders under DCIM inherit Camera backup");
+                        ? MorpheStrings.t("ON — Subfolders under DCIM (e.g. bursts) back up separately")
+                        : MorpheStrings.t("OFF — Subfolders under DCIM inherit Camera backup"));
             }
             if (tvPhotosOnlySubRef[0] != null) {
                 tvPhotosOnlySubRef[0].setText(PhotosOnlyBackupFilter.isEnabled()
-                        ? "ON — Automatic backup skips videos"
-                        : "OFF — Photos and videos back up normally");
+                        ? MorpheStrings.t("ON — Automatic backup skips videos")
+                        : MorpheStrings.t("OFF — Photos and videos back up normally"));
             }
             if (tvTimelineSubRef[0] != null) {
                 tvTimelineSubRef[0].setText(PhotosTimelineFilter.getModeSummary());
@@ -797,7 +798,7 @@ public final class MorpheSettingsScreen {
                 tvFloatingBarSubRef[0].setText(FloatingTabBarHelper.getModeDisplayName(activity));
             }
             if (tvFlagsSubRef[0] != null) {
-                tvFlagsSubRef[0].setText("Search, filter, and override phenotype feature flags");
+                tvFlagsSubRef[0].setText(MorpheStrings.t("Search, filter, and override phenotype feature flags"));
             }
         };
 
@@ -1018,17 +1019,17 @@ public final class MorpheSettingsScreen {
     // ─────────────────────────────────────────────────────────────────────────
 
     private static void showResetFlagsDialog(Activity activity, Runnable onUpdated, Theme theme) {
-        String msg = "All stored phenotype overrides will be cleared.\n\n" +
+        String msg = MorpheStrings.t("All stored phenotype overrides will be cleared.\n\n" +
                 "• Reverts to clean stock Google Photos behavior.\n" +
                 "• You can reload recommended presets anytime.\n" +
-                "• Requires restarting Google Photos to take effect.";
+                "• Requires restarting Google Photos to take effect.");
         PhenotypeFlagManager.createM3MessageDialog(
                 activity,
-                "Reset Flag Overrides?",
+                MorpheStrings.t("Reset Flag Overrides?"),
                 msg,
-                "Reset",
+                MorpheStrings.t("Reset"),
                 () -> PhenotypeFlagManager.resetAllFlags(activity, () -> {
-                    Toast.makeText(activity, "Flag overrides reset! Force close Photos to apply.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, MorpheStrings.t("Flag overrides reset! Force close Photos to apply."), Toast.LENGTH_LONG).show();
                     if (onUpdated != null) onUpdated.run();
                 }),
                 true
@@ -1036,34 +1037,34 @@ public final class MorpheSettingsScreen {
     }
 
     private static void showClearMfyDialog(Activity activity) {
-        String msg = "This resets the saved status of Made-For-You creation cards in the Create tab.\n\n" +
+        String msg = MorpheStrings.t("This resets the saved status of Made-For-You creation cards in the Create tab.\n\n" +
                 "• Your saved media in storage is NEVER deleted.\n" +
-                "• Saved creation cards will restore 'Save' buttons in the carousel.";
+                "• Saved creation cards will restore 'Save' buttons in the carousel.");
         PhenotypeFlagManager.createM3MessageDialog(
                 activity,
-                "Reset MFY Save Status?",
+                MorpheStrings.t("Reset MFY Save Status?"),
                 msg,
-                "Reset MFY Status",
+                MorpheStrings.t("Reset MFY Status"),
                 () -> {
                     LocalCreationDownloader.clearMfySavedRegistry(activity);
-                    Toast.makeText(activity, "Morphe: MFY creations save status reset", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Morphe: MFY creations save status reset"), Toast.LENGTH_SHORT).show();
                 },
                 true
         ).show();
     }
 
     private static void showClearStoryDialog(Activity activity) {
-        String msg = "This resets the saved status of Story and Memory highlight creations.\n\n" +
+        String msg = MorpheStrings.t("This resets the saved status of Story and Memory highlight creations.\n\n" +
                 "• Your saved media in storage is NEVER deleted.\n" +
-                "• Story creations will show 'Save' buttons again.";
+                "• Story creations will show 'Save' buttons again.");
         PhenotypeFlagManager.createM3MessageDialog(
                 activity,
-                "Reset Story Save Status?",
+                MorpheStrings.t("Reset Story Save Status?"),
                 msg,
-                "Reset Story Status",
+                MorpheStrings.t("Reset Story Status"),
                 () -> {
                     LocalCreationDownloader.clearStorySavedRegistry(activity);
-                    Toast.makeText(activity, "Morphe: Story creations save status reset", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Morphe: Story creations save status reset"), Toast.LENGTH_SHORT).show();
                 },
                 true
         ).show();
@@ -1080,7 +1081,7 @@ public final class MorpheSettingsScreen {
         layout.setPadding(padH, (int) (4 * density), padH, (int) (12 * density));
 
         TextView tvDesc = new TextView(activity);
-        tvDesc.setText("Select the backup profile to spoof for Google Photos unlimited cloud storage:");
+        tvDesc.setText(MorpheStrings.t("Select the backup profile to spoof for Google Photos unlimited cloud storage:"));
         tvDesc.setTextSize(13.5f);
         tvDesc.setTextColor(theme.textSecondary);
         tvDesc.setLineSpacing(0, 1.25f);
@@ -1095,32 +1096,32 @@ public final class MorpheSettingsScreen {
 
         View cardAuto = createProfileOptionCard(
                 activity, density, theme,
-                "Auto-Sync Mode (Recommended)",
-                "Dynamic: Original Quality -> Pixel XL, Storage Saver -> Pixel 5",
+                MorpheStrings.t("Auto-Sync Mode (Recommended)"),
+                MorpheStrings.t("Dynamic: Original Quality -> Pixel XL, Storage Saver -> Pixel 5"),
                 DeviceSpoofHelper.PROFILE_AUTO.equals(selected[0]));
 
         View cardHybrid = createProfileOptionCard(
                 activity, density, theme,
-                "Hybrid — Pixel XL 4K + Pixel 10 AI",
-                "Unlimited 4K Original backup (Pixel XL) + Pixel 10 Pro XL AI editor identity",
+                MorpheStrings.t("Hybrid — Pixel XL 4K + Pixel 10 AI"),
+                MorpheStrings.t("Unlimited 4K Original backup (Pixel XL) + Pixel 10 Pro XL AI editor identity"),
                 DeviceSpoofHelper.PROFILE_HYBRID_4K_AI.equals(selected[0]));
 
         View cardXl = createProfileOptionCard(
                 activity, density, theme,
-                "Google Pixel XL",
-                "Forced unmetered Original Quality • Quality selector hidden in Photos",
+                MorpheStrings.t("Google Pixel XL"),
+                MorpheStrings.t("Forced unmetered Original Quality • Quality selector hidden in Photos"),
                 DeviceSpoofHelper.PROFILE_PIXEL_XL.equals(selected[0]));
 
         View cardP5 = createProfileOptionCard(
                 activity, density, theme,
-                "Google Pixel 5",
-                "Forced unmetered Storage Saver • Original Quality locked out",
+                MorpheStrings.t("Google Pixel 5"),
+                MorpheStrings.t("Forced unmetered Storage Saver • Original Quality locked out"),
                 DeviceSpoofHelper.PROFILE_PIXEL_5.equals(selected[0]));
 
         View cardOriginal = createProfileOptionCard(
                 activity, density, theme,
-                "Original Device (Disabled)",
-                "Spoofing disabled • Real device identity, all backup qualities active",
+                MorpheStrings.t("Original Device (Disabled)"),
+                MorpheStrings.t("Spoofing disabled • Real device identity, all backup qualities active"),
                 DeviceSpoofHelper.PROFILE_ORIGINAL.equals(selected[0]));
 
         Runnable refreshSelection = () -> {
@@ -1145,7 +1146,7 @@ public final class MorpheSettingsScreen {
         layout.addView(optionsContainer);
 
         TextView tvNotice = new TextView(activity);
-        tvNotice.setText("Changing profiles restarts Google Photos to apply new device entitlements.");
+        tvNotice.setText(MorpheStrings.t("Changing profiles restarts Google Photos to apply new device entitlements."));
         tvNotice.setTextSize(12f);
         tvNotice.setTextColor(theme.primary);
         tvNotice.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -1153,14 +1154,14 @@ public final class MorpheSettingsScreen {
 
         PhenotypeFlagManager.createM3ActionDialog(
                 activity,
-                "Backup Storage Profile",
+                MorpheStrings.t("Backup Storage Profile"),
                 layout,
-                "Apply & Restart",
+                MorpheStrings.t("Apply & Restart"),
                 () -> {
                     if (!selected[0].equals(current)) {
                         DeviceSpoofHelper.setProfile(activity, selected[0]);
                         if (onUpdated != null) onUpdated.run();
-                        Toast.makeText(activity, "Profile updated! Restarting Photos...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.t("Profile updated! Restarting Photos..."), Toast.LENGTH_SHORT).show();
                         DeviceSpoofHelper.restartApp(activity);
                     }
                 }
@@ -1178,7 +1179,7 @@ public final class MorpheSettingsScreen {
         layout.setPadding(padH, (int) (4 * density), padH, (int) (12 * density));
 
         TextView tvDesc = new TextView(activity);
-        tvDesc.setText("Choose how navigation tabs appear in the bottom floating menu bar:");
+        tvDesc.setText(MorpheStrings.t("Choose how navigation tabs appear in the bottom floating menu bar:"));
         tvDesc.setTextSize(13.5f);
         tvDesc.setTextColor(theme.textSecondary);
         tvDesc.setLineSpacing(0, 1.25f);
@@ -1193,20 +1194,20 @@ public final class MorpheSettingsScreen {
 
         View cardStock = createProfileOptionCard(
                 activity, density, theme,
-                "Stock (Expanded)",
-                "Classic Google Photos layout with text labels on all navigation tabs",
+                MorpheStrings.t("Stock (Expanded)"),
+                MorpheStrings.t("Classic Google Photos layout with text labels on all navigation tabs"),
                 FloatingTabBarHelper.MODE_STOCK.equalsIgnoreCase(selected[0]));
 
         View cardCompact = createProfileOptionCard(
                 activity, density, theme,
-                "Compact (Recommended)",
-                "Active tab shows icon and label; unselected tabs collapse to icons",
+                MorpheStrings.t("Compact (Recommended)"),
+                MorpheStrings.t("Active tab shows icon and label; unselected tabs collapse to icons"),
                 FloatingTabBarHelper.MODE_COMPACT.equalsIgnoreCase(selected[0]));
 
         View cardIconOnly = createProfileOptionCard(
                 activity, density, theme,
-                "Minimal (Icon Only)",
-                "All navigation tabs display clean icons without text labels",
+                MorpheStrings.t("Minimal (Icon Only)"),
+                MorpheStrings.t("All navigation tabs display clean icons without text labels"),
                 FloatingTabBarHelper.MODE_ICON_ONLY.equalsIgnoreCase(selected[0]));
 
         Runnable refreshSelection = () -> {
@@ -1226,12 +1227,12 @@ public final class MorpheSettingsScreen {
 
         PhenotypeFlagManager.createM3ActionDialog(
                 activity,
-                "Floating Menu Bar Style",
+                MorpheStrings.t("Floating Menu Bar Style"),
                 layout,
-                "Apply",
+                MorpheStrings.t("Apply"),
                 () -> {
                     FloatingTabBarHelper.setBarMode(activity, selected[0]);
-                    Toast.makeText(activity, "Menu bar style: " + FloatingTabBarHelper.getModeChipName(activity), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, MorpheStrings.t("Menu bar style: ") + FloatingTabBarHelper.getModeChipName(activity), Toast.LENGTH_SHORT).show();
                     if (onUpdated != null) onUpdated.run();
                 }
         ).show();

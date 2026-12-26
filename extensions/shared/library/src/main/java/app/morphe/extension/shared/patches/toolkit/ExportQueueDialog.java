@@ -1,5 +1,7 @@
 package app.morphe.extension.shared.patches.toolkit;
 
+import app.morphe.extension.shared.MorpheStrings;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -117,14 +119,14 @@ public final class ExportQueueDialog {
         titleCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView tvTitle = new TextView(activity);
-        tvTitle.setText("Export Queue");
+        tvTitle.setText(MorpheStrings.t("Export Queue"));
         tvTitle.setTextSize(19f);
         tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         tvTitle.setTextColor(theme.textPrimary);
         titleCol.addView(tvTitle);
 
         TextView tvStateSubtitle = new TextView(activity);
-        tvStateSubtitle.setText("Loading the queue…");
+        tvStateSubtitle.setText(MorpheStrings.t("Loading the queue…"));
         tvStateSubtitle.setTextSize(12f);
         tvStateSubtitle.setTextColor(theme.textSecondary);
         titleCol.addView(tvStateSubtitle);
@@ -314,7 +316,7 @@ public final class ExportQueueDialog {
         btnRetryFailed.setVisibility(View.GONE);
         footer.addView(btnRetryFailed);
 
-        TextView btnPauseResume = makeFooterButton(activity, "Pause", theme.onPrimary, theme.primary, density);
+        TextView btnPauseResume = makeFooterButton(activity, MorpheStrings.t("Pause"), theme.onPrimary, theme.primary, density);
         footer.addView(btnPauseResume);
 
         TextView btnCancel = makeFooterButton(activity, "Cancel Export",
@@ -365,7 +367,7 @@ public final class ExportQueueDialog {
                                 : (snap.state == ExportSessionLedger.SessionState.COMPLETED ? "Completed"
                                 : (snap.totalCount == 0 ? "Idle" : "Cancelled")));
 
-                        tvStateSubtitle.setText(stateStr + " • " + snap.totalCount + " total items");
+                        tvStateSubtitle.setText(stateStr + " • " + snap.totalCount + MorpheStrings.t(" total items"));
                         tvSummary.setText(String.format(Locale.US,
                                 "%d active • %d pending • %d done • %d failed\n%s / %s%s%s",
                                 snap.activeCount, snap.pendingCount, snap.doneCount, snap.failedCount,
@@ -396,12 +398,12 @@ public final class ExportQueueDialog {
 
                         if (snap.state == ExportSessionLedger.SessionState.RUNNING) {
                             btnPauseResume.setVisibility(View.VISIBLE);
-                            btnPauseResume.setText("Pause");
+                            btnPauseResume.setText(MorpheStrings.t("Pause"));
                             btnCancel.setVisibility(View.VISIBLE);
                             btnRetryFailed.setVisibility(View.GONE);
                         } else if (snap.state == ExportSessionLedger.SessionState.PAUSED && remaining > 0) {
                             btnPauseResume.setVisibility(View.VISIBLE);
-                            btnPauseResume.setText("Resume");
+                            btnPauseResume.setText(MorpheStrings.t("Resume"));
                             btnCancel.setVisibility(View.VISIBLE);
                             btnRetryFailed.setVisibility(snap.failedCount > 0 ? View.VISIBLE : View.GONE);
                         } else {
@@ -463,7 +465,7 @@ public final class ExportQueueDialog {
                 if (engine.prepareRetryFailed()) {
                     handler.post(() -> {
                         ExportForegroundService.startExport(activity);
-                        Toast.makeText(activity, "Retrying failed items...", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, MorpheStrings.t("Retrying failed items..."), Toast.LENGTH_SHORT).show();
                         refreshView.run();
                     });
                 }
