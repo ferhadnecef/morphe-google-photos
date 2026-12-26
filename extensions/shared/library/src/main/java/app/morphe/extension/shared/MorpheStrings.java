@@ -12,8 +12,7 @@ import java.util.Map;
  * English string. English is always the fallback: any key missing from the map
  * is returned unchanged, so an untranslated string still renders as English.
  *
- * The app ships only English and Russian locales (see the "Remove languages"
- * patch), so a simple {@link Locale#getDefault()} language check is sufficient.
+ * A simple {@link Locale#getDefault()} language check drives the switch.
  */
 public final class MorpheStrings {
 
