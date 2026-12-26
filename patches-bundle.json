@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T22:00:00",
-  "description": "### Changes\n\n- **GmsCore:** support MicroG-RE 8 (`app.morphe.android.gms`, account type `app.morphe`) as the GmsCore vendor.\n- **Privacy:** disable Firebase Crashlytics, Firebase/Google Analytics collection, and HTTP/Firebase telemetry metadata.\n\nFork of `Akash-Sriram/morphe-google-photos` (archived).",
-  "download_url": "https://github.com/ferhadnecef/morphe-google-photos/releases/download/v1.20.0-microg8/patches-1.20.0.mpp",
+  "created_at": "2026-12-26T23:00:00",
+  "description": "### Changes\n\n- **Privacy:** strip Clearcut/Primes/usage-reporting registrations and the Firebase analytics connector, and disable telemetry/crash/analytics metadata.\n- **GmsCore:** support MicroG-RE 8 (`app.morphe.android.gms`, account type `app.morphe`) as the GmsCore vendor.\n\nFork of `Akash-Sriram/morphe-google-photos` (archived).",
+  "download_url": "https://github.com/ferhadnecef/morphe-google-photos/releases/download/v1.20.1/patches-1.20.1.mpp",
   "signature_download_url": "",
-  "version": "1.20.0"
+  "version": "1.20.1"
 }
