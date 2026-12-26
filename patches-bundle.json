@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T23:00:00",
-  "description": "### Changes\n\n- **Privacy:** strip Clearcut/Primes/usage-reporting registrations and the Firebase analytics connector, and disable telemetry/crash/analytics metadata.\n- **GmsCore:** support MicroG-RE 8 (`app.morphe.android.gms`, account type `app.morphe`) as the GmsCore vendor.\n\nFork of `Akash-Sriram/morphe-google-photos` (archived).",
-  "download_url": "https://github.com/ferhadnecef/morphe-google-photos/releases/download/v1.20.1/patches-1.20.1.mpp",
+  "created_at": "2026-12-26T23:30:00",
+  "description": "### Changes\n\n- **New patch:** Remove languages (keep English & Russian) — strips all other locales to shrink the APK.\n- **Privacy:** strip Clearcut/Primes/usage-reporting registrations and the Firebase analytics connector; disable telemetry/crash/analytics metadata.\n- **GmsCore:** support MicroG-RE 8 (`app.morphe.android.gms`, account type `app.morphe`) as the GmsCore vendor.\n\nFork of `Akash-Sriram/morphe-google-photos` (archived).",
+  "download_url": "https://github.com/ferhadnecef/morphe-google-photos/releases/download/v1.21.0/patches-1.21.0.mpp",
   "signature_download_url": "",
-  "version": "1.20.1"
+  "version": "1.21.0"
 }
