@@ -14,6 +14,26 @@ private val STRIP_RECEIVERS = setOf(
     "com.google.android.apps.photos.analytics.install.InstallReceiver",
 )
 
+/**
+ * Telemetry logging/metrics registrations that are stripped from the manifest entirely.
+ *
+ * Google Photos (like other first-party Google apps) reports analytics and crashes through
+ * Clearcut (log upload), Primes (crash/metric capture), and usage reporting, wired up via
+ * Phenotype registration metadata. The Firebase analytics connector bridges the Firebase
+ * component graph into that same Clearcut path. Removing these registrations stops the
+ * collection while leaving flag delivery (Phenotype) and push/dynamic-links (FCM/FIS) intact.
+ */
+private val STRIP_METADATA = setOf(
+    "com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar",
+    "com.google.android.gms.phenotype.heterodyne_info.binarypb:com.google.android.gms.clearcut_client",
+    "com.google.android.gms.phenotype.registration.binarypb:com.google.android.gms.clearcut_client",
+    "com.google.android.gms.phenotype.registration.xml:com.google.android.gms.clearcut_client",
+    "com.google.android.gms.phenotype.heterodyne_info.binarypb:com.google.android.libraries.performance.primes",
+    "com.google.android.gms.phenotype.registration.binarypb:com.google.android.libraries.performance.primes",
+    "com.google.android.gms.phenotype.registration.xml:com.google.android.libraries.performance.primes",
+    "com.google.android.gms.phenotype.heterodyne_info.binarypb:com.google.android.gms.usagereporting",
+)
+
 private val TELEMETRY_METADATA = mapOf(
     "android.net.http.EnableTelemetry" to "false",
     "firebase_analytics_collection_enabled" to "false",
@@ -42,6 +62,16 @@ private val telemetryResourcePatch = resourcePatch {
             for (i in receivers.length - 1 downTo 0) {
                 val el = receivers.item(i) as? Element ?: continue
                 if (el.getAttribute("android:name") in STRIP_RECEIVERS) {
+                    el.parentNode?.removeChild(el)
+                }
+            }
+
+            // Strip Clearcut/Primes/usage-reporting and Firebase-analytics-connector
+            // registrations (nested under services, so scan the whole document).
+            val metaDataElements = doc.getElementsByTagName("meta-data")
+            for (i in metaDataElements.length - 1 downTo 0) {
+                val el = metaDataElements.item(i) as? Element ?: continue
+                if (el.getAttribute("android:name") in STRIP_METADATA) {
                     el.parentNode?.removeChild(el)
                 }
             }
@@ -76,9 +106,10 @@ private val telemetryResourcePatch = resourcePatch {
 @Suppress("unused")
 val photosTelemetryPatch = bytecodePatch(
     name = "Remove telemetry, analytics & crash reporting",
-    description = "Strips AD_ID permission and Primes/Install analytics receivers and disables " +
-        "HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata " +
-        "while keeping backups and notifications working.",
+    description = "Strips AD_ID permission, Primes/Install analytics receivers, and " +
+        "Clearcut/Primes/usage-reporting registrations plus the Firebase analytics connector; " +
+        "disables HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection " +
+        "metadata while keeping backups, push, and notifications working.",
     default = true,
 ) {
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)

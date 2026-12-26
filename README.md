@@ -59,7 +59,7 @@ Starting with `v1.20.0`, the legacy monolithic `Morphe Core` patch has been unbu
 | **Restore Made for You & creation downloads** | `ON` | — | Restores the Made for You carousel in the Create tab and exports Creations & Stories locally to `Pictures/Google Photos`. |
 | **Google Photos toolkit** | `ON` | — | 100% Native Media Toolkit, Storage & Cache Cleaner, Safe Offload, 50k Duplicate Finder, and resumable Batch Export Queue. |
 | **Share privacy & EXIF scrubber** | `ON` | — | Strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `si`, `igsh`), losslessly scrubs EXIF/GPS/XMP/IPTC & Motion trailers on outgoing shares, and adds Biometric App Lock & `FLAG_SECURE` Recents Shield. |
-| **Remove telemetry, analytics & crash reporting** | `ON` | — | Strips `AD_ID` permission and Primes/Install analytics receivers and disables HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata. |
+| **Remove telemetry, analytics & crash reporting** | `ON` | — | Strips `AD_ID` permission, Primes/Install analytics receivers, Clearcut/Primes/usage-reporting registrations and the Firebase analytics connector, and disables HTTP/Firebase telemetry, Firebase Crashlytics, and analytics collection metadata. |
 | **Phenotype flag manager** | `ON` | `apply-curated-presets` (`true`) | In-app Phenotype flag search/override manager with curated UI, AI Search, and Editor presets. |
 | **Floating tab bar** | `ON` | `default-mode` (`stock`) | Switches the bottom Floating Menu Bar between **Stock**, **Compact**, and **Minimal** (icon-only) modes. |
 | **Story fonts & Memory carousel** | `ON` | — | Preloads Google Sans story fonts for Skottie rendering and enables Memory carousel typography & styling. |
