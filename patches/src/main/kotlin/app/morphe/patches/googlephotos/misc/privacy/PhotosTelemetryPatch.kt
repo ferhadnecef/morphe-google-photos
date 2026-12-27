@@ -76,20 +76,22 @@ private val telemetryResourcePatch = resourcePatch {
                 }
             }
 
-            val existingMeta = mutableMapOf<String, Element>()
-            val metaNodes = application.getElementsByTagName("meta-data")
+            // Update every matching meta-data wherever it lives (e.g. EnableTelemetry is
+            // declared on the android.net.http.MetaDataHolder service, not on <application>).
+            val existingMeta = mutableMapOf<String, MutableList<Element>>()
+            val metaNodes = doc.getElementsByTagName("meta-data")
             for (i in 0 until metaNodes.length) {
                 val el = metaNodes.item(i) as? Element ?: continue
-                if (el.parentNode === application) {
-                    val key = el.getAttribute("android:name")
-                    if (key.isNotEmpty()) existingMeta[key] = el
+                val key = el.getAttribute("android:name")
+                if (key.isNotEmpty()) {
+                    existingMeta.getOrPut(key) { mutableListOf() }.add(el)
                 }
             }
 
             for ((key, value) in TELEMETRY_METADATA) {
                 val existing = existingMeta[key]
-                if (existing != null) {
-                    existing.setAttribute("android:value", value)
+                if (!existing.isNullOrEmpty()) {
+                    existing.forEach { it.setAttribute("android:value", value) }
                 } else {
                     application.appendChild(
                         doc.createElement("meta-data").apply {
